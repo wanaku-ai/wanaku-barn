@@ -1,43 +1,12 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {Tab, TabList, TabPanel, TabPanels, Tabs, ToastNotification} from "@carbon/react";
+import {Loading, Tab, TabList, TabPanel, TabPanels, Tabs, ToastNotification} from "@carbon/react";
 import {ServiceCatalogCards} from "./ServiceCatalogCards";
 import {ServiceTemplateCards} from "./ServiceTemplateCards";
 import {useServiceCatalog} from "../../hooks/api/use-service-catalog";
 import {useServiceTemplate} from "../../hooks/api/use-service-template";
 import {isPluginMode} from "../../plugin-host";
+import type {ServiceCatalogDetail, ServiceCatalogSummary, ServiceTemplateSummary} from "./types";
 import "./ServiceCatalogPage.scss";
-
-interface ServiceCatalogSystem {
-  name: string;
-  routesFile: string;
-  rulesFile: string;
-  dependenciesFile?: string;
-}
-
-interface ServiceCatalogDetail {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: ServiceCatalogSystem[];
-}
-
-interface ServiceCatalogSummary {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: string[];
-}
-
-interface ServiceTemplateSummary {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: string[];
-  hasProperties?: boolean;
-}
 
 export const ServiceCatalogPage: React.FC = () => {
   const [catalogs, setCatalogs] = useState<ServiceCatalogSummary[]>([]);
@@ -81,8 +50,7 @@ export const ServiceCatalogPage: React.FC = () => {
 
   useEffect(() => {
     fetchCatalogs();
-    fetchTemplates();
-  }, [fetchCatalogs, fetchTemplates]);
+  }, [fetchCatalogs]);
 
   useEffect(() => {
     if (errorMessage) {
@@ -160,7 +128,10 @@ export const ServiceCatalogPage: React.FC = () => {
         {/* The plugin host has no navigation between plugin pages */}
         {!isPluginMode() && <> <a href="#/change-history?type=service_catalog">View the change history</a></>}
       </p>
-      <Tabs>
+      {/* Templates are fetched the first time their tab is opened */}
+      <Tabs onChange={({selectedIndex}) => {
+        if (selectedIndex === 1 && isLoadingTemplates) fetchTemplates();
+      }}>
         <TabList aria-label="Service catalog tabs">
           <Tab>Service Catalogs</Tab>
           <Tab>Service Templates</Tab>
@@ -168,7 +139,7 @@ export const ServiceCatalogPage: React.FC = () => {
         <TabPanels>
           <TabPanel>
             {isLoading ? (
-              <div>Loading...</div>
+              <Loading withOverlay={false} description="Loading service catalogs" />
             ) : (
               <ServiceCatalogCards
                 catalogs={catalogs}
@@ -180,7 +151,7 @@ export const ServiceCatalogPage: React.FC = () => {
           </TabPanel>
           <TabPanel>
             {isLoadingTemplates ? (
-              <div>Loading...</div>
+              <Loading withOverlay={false} description="Loading service templates" />
             ) : (
               <ServiceTemplateCards
                 templates={templates}

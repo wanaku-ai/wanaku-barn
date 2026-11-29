@@ -1,17 +1,13 @@
-import React, {useState} from "react";
+import React, {lazy, Suspense, useState} from "react";
 import {Button, Column, Grid, Search, Tag, Tile} from "@carbon/react";
 import {ChevronDown, ChevronUp, DataBase} from "@carbon/icons-react";
-import {ServiceTemplateWizard} from "./ServiceTemplateWizard";
+import {useDebouncedCallback} from "../../hooks/use-debounced-callback";
+import type {ServiceTemplateSummary} from "./types";
 import "./ServiceCatalogPage.scss";
 
-interface ServiceTemplateSummary {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: string[];
-  hasProperties?: boolean;
-}
+const ServiceTemplateWizard = lazy(() =>
+  import("./ServiceTemplateWizard").then((module) => ({default: module.ServiceTemplateWizard}))
+);
 
 interface ServiceTemplateCardsProps {
   templates: ServiceTemplateSummary[];
@@ -27,6 +23,8 @@ export const ServiceTemplateCards: React.FC<ServiceTemplateCardsProps> = ({
   const [instantiateTarget, setInstantiateTarget] = useState<string | null>(null);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
+  const debouncedSearch = useDebouncedCallback(onSearch);
+
   const handleToggleExpand = (name: string) => {
     setExpandedCard(expandedCard === name ? null : name);
   };
@@ -37,7 +35,7 @@ export const ServiceTemplateCards: React.FC<ServiceTemplateCardsProps> = ({
         <Search
           labelText="Search service templates"
           placeholder="Search service templates..."
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearch(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => debouncedSearch(e.target.value)}
           size="lg"
         />
       </div>
@@ -119,14 +117,16 @@ export const ServiceTemplateCards: React.FC<ServiceTemplateCardsProps> = ({
       )}
 
       {instantiateTarget && (
-        <ServiceTemplateWizard
-          templateName={instantiateTarget}
-          onClose={() => setInstantiateTarget(null)}
-          onSuccess={() => {
-            onInstantiateSuccess(instantiateTarget);
-            setInstantiateTarget(null);
-          }}
-        />
+        <Suspense fallback={null}>
+          <ServiceTemplateWizard
+            templateName={instantiateTarget}
+            onClose={() => setInstantiateTarget(null)}
+            onSuccess={() => {
+              onInstantiateSuccess(instantiateTarget);
+              setInstantiateTarget(null);
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useMemo, useState} from "react";
 import {
   Button, DataTable, Pagination, Select, SelectItem, Table, TableBody, TableCell,
   TableContainer, TableHead, TableHeader, TableRow, TableToolbar, TableToolbarContent,
@@ -41,12 +41,16 @@ export const DataStoresTable: React.FC<DataStoresTableProps> = ({
   const [type, setType] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const types = [...new Set(dataStores.map(recordType))].sort();
-  const filtered = dataStores.filter(record => matchesSearch(record, query) && (!type || recordType(record) === type));
+  const types = useMemo(() => [...new Set(dataStores.map(recordType))].sort(), [dataStores]);
+  const filtered = useMemo(
+    () => dataStores.filter(record => matchesSearch(record, query) && (!type || recordType(record) === type)),
+    [dataStores, query, type]);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
-  const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const records = new Map(visible.map((record, index) => [record.id || `record-${index}`, record]));
-  const rows = displayRows(records);
+  const {records, rows} = useMemo(() => {
+    const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+    const records = new Map(visible.map((record, index) => [record.id || `record-${index}`, record]));
+    return {records, rows: displayRows(records)};
+  }, [filtered, currentPage, pageSize]);
 
   return <div className="data-stores">
     <Select id="data-store-type" labelText="Filter by stored type" value={type}

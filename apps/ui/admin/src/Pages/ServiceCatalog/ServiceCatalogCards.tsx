@@ -1,31 +1,11 @@
-import React, {useState} from "react";
+import React, {lazy, Suspense, useState} from "react";
 import {Button, Column, Grid, Modal, Search, Tag, Tile} from "@carbon/react";
 import {ChevronDown, ChevronUp, Rocket, TrashCan} from "@carbon/icons-react";
-import {DeploymentWizard} from "./DeploymentWizard";
+import {useDebouncedCallback} from "../../hooks/use-debounced-callback";
+import type {ServiceCatalogDetail, ServiceCatalogSummary} from "./types";
 import "./ServiceCatalogPage.scss";
 
-interface ServiceCatalogSystem {
-  name: string;
-  routesFile: string;
-  rulesFile: string;
-  dependenciesFile?: string;
-}
-
-interface ServiceCatalogSummary {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: string[];
-}
-
-interface ServiceCatalogDetail {
-  id: string;
-  name: string;
-  icon?: string;
-  description: string;
-  services: ServiceCatalogSystem[];
-}
+const DeploymentWizard = lazy(() => import("./DeploymentWizard").then((module) => ({default: module.DeploymentWizard})));
 
 interface ServiceCatalogCardsProps {
   catalogs: ServiceCatalogSummary[];
@@ -44,6 +24,8 @@ export const ServiceCatalogCards: React.FC<ServiceCatalogCardsProps> = ({
   const [deployTarget, setDeployTarget] = useState<string | null>(null);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [expandedDetails, setExpandedDetails] = useState<Record<string, ServiceCatalogDetail>>({});
+
+  const debouncedSearch = useDebouncedCallback(onSearch);
 
   const handleToggleExpand = async (name: string) => {
     if (expandedCard === name) {
@@ -65,7 +47,7 @@ export const ServiceCatalogCards: React.FC<ServiceCatalogCardsProps> = ({
         <Search
           labelText="Search service catalogs"
           placeholder="Search service catalogs..."
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => onSearch(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => debouncedSearch(e.target.value)}
           size="lg"
         />
       </div>
@@ -184,10 +166,12 @@ export const ServiceCatalogCards: React.FC<ServiceCatalogCardsProps> = ({
       )}
 
       {deployTarget && (
-        <DeploymentWizard
-          catalogName={deployTarget}
-          onClose={() => setDeployTarget(null)}
-        />
+        <Suspense fallback={null}>
+          <DeploymentWizard
+            catalogName={deployTarget}
+            onClose={() => setDeployTarget(null)}
+          />
+        </Suspense>
       )}
     </>
   );
