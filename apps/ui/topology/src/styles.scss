@@ -1,0 +1,69 @@
+@use "../../debugger/src/wanaku-look" as look;
+
+// Use the wanaku.ai website typefaces instead of IBM Plex. This must load before Carbon.
+@use "@carbon/type/scss/font-family" with (
+  $font-families: look.$font-families
+);
+
+@use "@carbon/react" with (
+  $css--font-face: false
+);
+@use "@carbon/react/scss/spacing" as spacing;
+@use "@carbon/react/scss/theme" as theme;
+// Kaoto needs the PatternFly base styles. The no-reset file leaves the host elements alone.
+@use "@patternfly/react-core/dist/styles/base-no-reset.css";
+
+// Carbon sets component tokens on :root. Set them again so that the plugin
+// does not change the look of the host admin UI.
+:root {
+  @include look.tokens;
+}
+
+@include look.shapes;
+
+.wanaku-topology {
+  padding: spacing.$spacing-07;
+  color: theme.$text-primary;
+  background: theme.$background;
+  h1,
+  p {
+    margin-bottom: spacing.$spacing-05;
+  }
+  .topology-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: spacing.$spacing-07;
+    margin-bottom: spacing.$spacing-05;
+    .cds--select {
+      max-width: 24rem;
+    }
+  }
+  .topology-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: spacing.$spacing-05;
+    height: 70vh;
+    &.with-source {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+  // The Kaoto canvas has no height of its own.
+  .topology-canvas {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .topology-kaoto {
+    flex: 1;
+    height: 100%;
+  }
+  pre {
+    margin: 0;
+    padding: spacing.$spacing-05;
+    overflow: auto;
+    font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    background: theme.$layer-01;
+    border: 1px solid theme.$border-subtle-01;
+  }
+}
