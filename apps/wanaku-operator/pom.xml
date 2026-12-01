@@ -87,7 +87,6 @@
         <dependency>
             <groupId>io.javaoperatorsdk</groupId>
             <artifactId>operator-framework-core</artifactId>
-            <version>${operator-framework.version}</version>
             <scope>compile</scope>
         </dependency>
 
