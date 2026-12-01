@@ -12,3 +12,6 @@ updates:
     ignore:
       # Camel related
       - dependency-name: "org.apache.camel:*"
+      # The Quarkus Operator SDK BOM of the Quarkus platform manages the Java Operator SDK version.
+      # Upgrade it with the Quarkus platform, not alone.
+      - dependency-name: "io.javaoperatorsdk:*"
