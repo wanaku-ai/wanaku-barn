@@ -59,11 +59,6 @@
         <commons-pool2.version>2.13.1</commons-pool2.version>
         <jline.version>4.7.1</jline.version>
         <quarkus-infinispan-embedded.version>2.1.1</quarkus-infinispan-embedded.version>
-        <!-- TEMPORARY: quarkus-infinispan-embedded wrongly set infinispan to 16.0.9
-          remove this infinispan version and bom once there is a quarkus-infinispan-embedded release
-          to fix the infinispan version.
-          https://github.com/quarkiverse/quarkus-infinispan-embedded/discussions/68-->
-        <infinispan.version>16.0.8</infinispan.version>
         <assertj.version>3.27.7</assertj.version>
         <juniversalchardet.version>1.0.3</juniversalchardet.version>
         <jansi.version>2.4.3</jansi.version>
@@ -103,14 +98,6 @@
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-operator-sdk-bom</artifactId>
                 <version>${quarkus.platform.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <dependency>
-                <groupId>org.infinispan</groupId>
-                <artifactId>infinispan-bom</artifactId>
-                <version>${infinispan.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
