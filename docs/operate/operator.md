@@ -415,6 +415,19 @@ A release that sets `crds.install=false` does not change the CRDs.
 The 0.3.0 chart and earlier charts installed the CRDs from the `crds/` directory, without Helm ownership metadata.
 On a cluster that has these CRDs, `helm install` and `helm upgrade` of the current chart fail with
 `invalid ownership metadata`. Do this step one time, before the install or the upgrade.
+
+With Helm 3.17 or later, add `--take-ownership` to the first `helm install` or `helm upgrade`.
+Helm then adopts the CRDs that exist:
+
+```shell
+helm install wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator \
+  --namespace wanaku --take-ownership
+```
+
+Do not use `--take-ownership` if a different installed release owns the CRDs. Use `--set crds.install=false` for
+the new release instead.
+
+With an earlier Helm version, set the ownership metadata manually.
 Use the release name and the namespace of your operator release:
 
 ```shell

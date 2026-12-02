@@ -121,6 +121,7 @@ log_step "Installing new operator"
 helm install wanaku-operator \
     "${REPO_ROOT}/apps/wanaku-operator/deploy/helm/wanaku-operator" \
     --namespace "${NAMESPACE}" \
+    --take-ownership \
     --set app.image="${WANAKU_OPERATOR_IMAGE}" || {
     log_error "Helm install of wanaku-operator failed"
     exit 1
