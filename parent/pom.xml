@@ -45,11 +45,11 @@
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
 
         <!-- Deps -->
-        <quarkus.platform.version>3.33.4.1</quarkus.platform.version>
+        <quarkus.platform.version>3.40.2</quarkus.platform.version>
         <jackson.version>2.22.4</jackson.version>
         <junit-jupiter.version>6.1.2</junit-jupiter.version>
-        <quarkus-mcp-server.version>2.0.4</quarkus-mcp-server.version>
-        <quarkus-oidc-proxy.version>0.5.0</quarkus-oidc-proxy.version>
+        <quarkus-mcp-server.version>2.1.0</quarkus-mcp-server.version>
+        <quarkus-oidc-proxy.version>0.8.0</quarkus-oidc-proxy.version>
         <camel.version>4.22.2</camel.version>
         <picocli.version>4.7.7</picocli.version>
         <langchain4j.version>1.23.0</langchain4j.version>
@@ -58,7 +58,7 @@
         <docker-java.version>3.7.1</docker-java.version>
         <commons-pool2.version>2.13.1</commons-pool2.version>
         <jline.version>4.7.1</jline.version>
-        <quarkus-infinispan-embedded.version>2.0.1</quarkus-infinispan-embedded.version>
+        <quarkus-infinispan-embedded.version>2.1.1</quarkus-infinispan-embedded.version>
         <!-- TEMPORARY: quarkus-infinispan-embedded wrongly set infinispan to 16.0.9
           remove this infinispan version and bom once there is a quarkus-infinispan-embedded release
           to fix the infinispan version.
@@ -73,8 +73,8 @@
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
         <spotless-maven-plugin.version>3.10.4</spotless-maven-plugin.version>
-        <quarkus-operator-sdk.version>7.7.6</quarkus-operator-sdk.version>
-        <quarkus-helm.version>1.4.2</quarkus-helm.version>
+        <quarkus-operator-sdk.version>7.8.0</quarkus-operator-sdk.version>
+        <quarkus-helm.version>1.5.0</quarkus-helm.version>
         <wanaku-capabilities-sdk.version>0.3.0</wanaku-capabilities-sdk.version>
         <forage.version>1.7.0</forage.version>
         <commonmark.version>0.33.0</commonmark.version>
