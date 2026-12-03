@@ -584,7 +584,10 @@ public class WanakuRouterReconciler implements Reconciler<WanakuRouter> {
                     .inNamespace(namespace)
                     .withName(claimName)
                     .get();
-            if (!match(barnPVC, existingBarnPVC)) {
+            // Without a requested size, keep the size of an existing PVC. The 5Gi default applies only at creation,
+            // so a switch to spec.router (which has no storage) does not try to resize the data.
+            final boolean sizeRequested = storage != null && StringHelper.isNotEmpty(storage.getSize());
+            if (existingBarnPVC == null || (sizeRequested && !match(barnPVC, existingBarnPVC))) {
                 LOG.infof("Creating or updating PVC %s in %s", claimName, namespace);
                 kubernetesClient
                         .persistentVolumeClaims()

@@ -125,6 +125,30 @@ class WanakuRouterBarnTest {
     }
 
     @Test
+    void theDeprecatedRouterFieldKeepsTheSizeOfAnExistingClaim() {
+        WanakuRouter router = createRouter(true);
+        WanakuRouterSpec.StorageSpec storage = new WanakuRouterSpec.StorageSpec();
+        storage.setSize("1Gi");
+        router.getSpec().getBarn().setStorage(storage);
+        reconciler.reconcile(router, null);
+
+        WanakuRouterSpec.RouterSpec deprecated = new WanakuRouterSpec.RouterSpec();
+        deprecated.setEnabled(true);
+        router.getSpec().setBarn(null);
+        router.getSpec().setRouter(deprecated);
+        reconciler.reconcile(router, null);
+
+        assertThat(pvc("wanaku-dev-barn-data")
+                        .getSpec()
+                        .getResources()
+                        .getRequests()
+                        .get("storage")
+                        .toString())
+                .isEqualTo("1Gi");
+        assertThat(claimOf(deployment("wanaku-dev-barn"))).isEqualTo("wanaku-dev-barn-data");
+    }
+
+    @Test
     void disablingBarnRemovesItsWorkloadButKeepsTheData() {
         WanakuRouter router = createRouter(true);
         reconciler.reconcile(router, null);

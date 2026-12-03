@@ -189,6 +189,8 @@ The operator selects the Barn PVC in this order:
 2. The legacy `barn-volume-claim` PVC, when this router owns it.
 3. `<router>-barn-data`, which the operator creates with `storage.size` and `storage.storageClassName`.
 
+When `spec.barn.storage.size` is not set, the operator does not change the size of an existing `<router>-barn-data` PVC. The `5Gi` default applies only when the operator creates the PVC. This also applies to `spec.router`, which has no `storage` field.
+
 `WanakuServiceCatalog` resources wait while Barn is not available. Their `Ready` condition has the reason `BarnUnavailable`, and the operator tries again every 15 seconds.
 
 When you set `spec.barn.enabled: false`, the operator deletes the Barn Deployment, the Barn Service and the Server plugin configuration. It keeps the Barn PVC, so that the data is not lost. To delete the data, delete the PVC manually.
