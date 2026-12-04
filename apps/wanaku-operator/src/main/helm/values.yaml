@@ -10,3 +10,4 @@ app:
         - ALL
 crds:
   install: true
+  adopt: false
