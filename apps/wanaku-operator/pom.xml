@@ -267,6 +267,8 @@ subjects:
                                             <excludes>
                                                 <!-- The CRDs are copied to files/crds/ by the copy-helm-crds execution -->
                                                 <exclude>crds/**</exclude>
+                                                <!-- Hand-maintained: starts with the warning about the CRDs that the chart did not render -->
+                                                <exclude>templates/NOTES.txt</exclude>
                                                 <exclude>templates/wanaku-router-crd-role-binding.yaml</exclude>
                                                 <exclude>templates/wanaku-service-catalog-crd-role-binding.yaml</exclude>
                                                 <exclude>templates/wanaku-semantic-router-crd-role-binding.yaml</exclude>

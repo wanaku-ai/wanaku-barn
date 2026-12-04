@@ -1,3 +1,15 @@
+{{- $unowned := compact (splitList "\n" (include "wanaku-operator.unownedCrds" .)) }}
+{{- if and .Values.crds.install (not .Values.crds.adopt) $unowned }}
+WARNING: The chart did not install or update these CRDs. They exist in the cluster and do not belong to this release:
+{{- range $unowned }}
+  - {{ . }}
+{{- end }}
+
+If no other installed release owns them, make this release own and update them (Helm 3.17 or later):
+
+    helm upgrade {{ .Release.Name }} <chart> --namespace {{ .Release.Namespace }} --set crds.adopt=true --take-ownership
+
+{{ end -}}
 # Quarkus Helm Notes
 
 To access the Helm annotations or properties you just need to have the following dependency in your
