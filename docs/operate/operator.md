@@ -80,13 +80,15 @@ helm install wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator 
 
 The chart installs the CRDs, and `helm upgrade` updates them. `helm uninstall` does not remove them.
 
-> [!IMPORTANT]
-> If the cluster has Wanaku CRDs from the 0.3.0 chart or earlier, do the one-time step in
-> [Adopt the CRDs of an earlier chart](#adopt-the-crds-of-an-earlier-chart) before you install or upgrade.
+The CRDs are cluster-scoped, and only one Helm release can own them. The chart does not install or update a CRD
+that exists and does not belong to the release. The install then prints a warning with the names of these CRDs.
 
-The CRDs are cluster-scoped, and only one Helm release can own them. To install a second release of the
-operator in a different namespace of the same cluster, add `--set crds.install=false` to that release.
-Upgrade the release that owns the CRDs first.
+> [!IMPORTANT]
+> If the install prints this warning and no other installed release owns the CRDs, do the step in
+> [Adopt the CRDs that exist](#adopt-the-crds-that-exist). The CRDs otherwise keep their earlier version.
+
+A second release of the operator in a different namespace of the same cluster uses the CRDs of the release that
+owns them. Upgrade the release that owns the CRDs first.
 
 By default, the operator watches only the namespace where it is installed
 (`JOSDK_WATCH_CURRENT`). To watch all namespaces, override the controller environment
@@ -327,7 +329,9 @@ If `kubectl wait --for=condition=Ready` times out, do these steps:
 
 An empty `status` usually means that the installed CRD and the operator image come from different releases.
 The API server rejects a status update that contains fields that the CRD schema does not declare.
-The chart updates the CRDs on `helm install` and `helm upgrade`, unless the release sets `crds.install=false`.
+The chart updates the CRDs that belong to the release on `helm install` and `helm upgrade`, unless the release
+sets `crds.install=false`. If the release does not own the CRDs, see
+[Adopt the CRDs that exist](#adopt-the-crds-that-exist).
 Upgrade the release that owns the CRDs, then restart the operator:
 
 ```shell
@@ -410,24 +414,29 @@ helm upgrade wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator 
 
 A release that sets `crds.install=false` does not change the CRDs.
 
-### Adopt the CRDs of an earlier chart
+### Adopt the CRDs that exist
 
-The 0.3.0 chart and earlier charts installed the CRDs from the `crds/` directory, without Helm ownership metadata.
-On a cluster that has these CRDs, `helm install` and `helm upgrade` of the current chart fail with
-`invalid ownership metadata`. Do this step one time, before the install or the upgrade.
+The chart does not install or update a CRD that exists and does not belong to the release. `helm install` and
+`helm upgrade` then print a warning with the names of these CRDs. This occurs in these conditions:
 
-With Helm 3.17 or later, add `--take-ownership` to the first `helm install` or `helm upgrade`.
-Helm then adopts the CRDs that exist:
+- The 0.3.0 chart or an earlier chart installed the CRDs from the `crds/` directory, without Helm ownership metadata.
+- `kubectl apply` created the CRDs.
+- A release with a different name or namespace installed the CRDs. `helm uninstall` keeps the CRDs, and they still
+  belong to that release.
+
+To make the release own and update the CRDs, set `crds.adopt=true` and add `--take-ownership` (Helm 3.17 or later).
+Do this step one time. You can do it in the first `helm install` or in a later `helm upgrade`:
 
 ```shell
-helm install wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator \
-  --namespace wanaku --take-ownership
+helm upgrade --install wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator \
+  --namespace wanaku --set crds.adopt=true --take-ownership
 ```
 
-Do not use `--take-ownership` if a different installed release owns the CRDs. Use `--set crds.install=false` for
-the new release instead.
+Do not do this step if a different installed release owns the CRDs. That release then cannot update them.
 
-With an earlier Helm version, set the ownership metadata manually.
+With `crds.adopt=true` and without `--take-ownership`, Helm stops with `invalid ownership metadata`.
+
+With an earlier Helm version, set the ownership metadata manually, then run `helm upgrade`.
 Use the release name and the namespace of your operator release:
 
 ```shell
@@ -439,20 +448,9 @@ for crd in wanakurouters wanakuservicecatalogs wanakusemanticrouters wanakuinteg
 done
 ```
 
-Skip a CRD that does not exist in the cluster. Helm creates it.
-
-If you applied the CRDs with `kubectl apply` (the workaround for the 0.3.0 chart), Helm 4 stops with
-`conflict with "kubectl-client-side-apply"`. Add `--force-conflicts` to the first `helm install` or
-`helm upgrade`, so that Helm takes the ownership of the CRD fields. If a `helm install` failed with
-this conflict, the release exists in the failed state. Use `helm upgrade --install` for the next attempt:
-
-```shell
-helm upgrade --install wanaku-operator ./apps/wanaku-operator/deploy/helm/wanaku-operator \
-  --namespace wanaku --force-conflicts
-```
-
-The same step is necessary when you install the operator again with a different release name or in a different
-namespace: the CRDs that `helm uninstall` kept still belong to the earlier release.
+If you applied the CRDs with `kubectl apply` (the workaround for the 0.3.0 chart), Helm 4 can stop with
+`conflict with "kubectl-client-side-apply"`. Add `--force-conflicts` to the command, so that Helm takes the
+ownership of the CRD fields.
 
 ### Upgrade from the PoC naming
 

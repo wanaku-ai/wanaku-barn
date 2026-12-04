@@ -211,6 +211,10 @@
         "install" : {
           "description" : "Install and upgrade the CRDs with the chart.",
           "type" : "boolean"
+        },
+        "adopt" : {
+          "description" : "Also install and upgrade the CRDs that exist and do not belong to this release. Use with --take-ownership.",
+          "type" : "boolean"
         }
       }
     }
