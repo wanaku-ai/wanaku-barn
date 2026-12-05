@@ -657,6 +657,11 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
+"@kaoto/camel-catalog@0.10.11":
+  version "0.10.11"
+  resolved "https://registry.npmjs.org/@kaoto/camel-catalog/-/camel-catalog-0.10.11.tgz#c02dc02c887700e25c995fa5e967dca9da14b45c"
+  integrity sha512-wOx/cEIpBQzIN3gdTaBQZS6ULJbXU7ATL7NWSCT7wtXpbcOoeOmsy73P+30dLdYorgDz85NkxufBBFEQ/SRTWw==
+
 "@kaoto/forms@^1.9.0":
   version "1.9.0"
   resolved "https://registry.npmjs.org/@kaoto/forms/-/forms-1.9.0.tgz#6de7db6fcba4776cd070107660c02680eb7d2596"

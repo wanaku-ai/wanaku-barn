@@ -12,10 +12,12 @@ const routes = Object.entries(samples)
   .map(([path, code]) => ({ name: path.split("/").slice(-3)[0], code }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-// PoC: the online Kaoto catalog. The catalog matches the Camel version of the CIC.
-const catalogUrl =
-  "https://raw.githubusercontent.com/KaotoIO/camel-catalog/main/catalog/index.json";
-const catalogName = "Camel Main 4.22.2";
+// The Camel catalog ships in the plugin bundle, next to plugin.js (see scripts/copy-catalog.ts).
+// It holds one catalog only, the Camel Main catalog of the project's Camel version.
+const pluginUrl = import.meta.url;
+const catalogUrl = import.meta.env.DEV
+  ? "/camel-catalog/index.json"
+  : new URL("camel-catalog/index.json", pluginUrl).href;
 
 const ignoreEdits = () => {};
 
@@ -54,7 +56,7 @@ export function TopologyPage() {
             key={selected}
             className="topology-kaoto"
             catalogUrl={catalogUrl}
-            runtimeCatalogName={catalogName}
+            runtimeCatalogName=""
             testingCatalogName=""
             code={code}
             codeChange={ignoreEdits}
