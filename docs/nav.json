@@ -48,7 +48,8 @@
         { "text": "Create a semantic router", "link": "manage/semantic-routing-wizard" },
         { "text": "Semantic router contract", "link": "manage/semantic-router-contract" },
         { "text": "Audit trail", "link": "manage/audit-trail" },
-        { "text": "Deployment debugger", "link": "manage/deployment-debugger" }
+        { "text": "Deployment debugger", "link": "manage/deployment-debugger" },
+        { "text": "Route topology", "link": "manage/route-topology" }
       ]
     },
     {

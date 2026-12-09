@@ -1,0 +1,13 @@
+{
+  "id": "wanaku-topology",
+  "name": "Route Topology",
+  "version": "0.4.0",
+  "entrypoint": "plugin.js",
+  "styles": [
+    "plugin.css"
+  ],
+  "requires": {
+    "hostApi": ">=1.0 <2.0",
+    "services": []
+  }
+}
