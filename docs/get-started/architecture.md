@@ -34,6 +34,7 @@ AI agents ──MCP──► MCP proxy :8081 ──forward──► MCP servers 
 | Barn backend | `apps/wanaku-barn-backend` | A Quarkus service on port 8180. It stores service catalogs, service templates, data store records, Kamelets, and semantic routes, and records an audit trail of the changes. |
 | Admin UI plugin | `apps/ui/admin` | The `wanaku-barn` plugin. It adds an **Extensions** menu with the Barn pages to the Wanaku Admin UI. |
 | Deployment debugger plugin | `apps/ui/debugger` | An Admin UI plugin that inspects a deployment. It does not need the Barn backend. |
+| Route topology plugin | `apps/ui/topology` | An experimental Admin UI plugin that shows Camel routes as a Kaoto diagram. It does not need the Barn backend. |
 | Wanaku Operator | `apps/wanaku-operator` | Deploys Wanaku Server, the Barn backend, oauth2-proxy, service catalogs, Camel integrations, and semantic routers on Kubernetes and OpenShift. |
 | Built-in service templates | `services/service-templates` | The templates that the Barn backend deploys at startup. |
 
