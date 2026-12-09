@@ -20,6 +20,7 @@
         <module>wanaku-barn-backend</module>
         <module>wanaku-operator</module>
         <module>ui/debugger</module>
+        <module>ui/topology</module>
     </modules>
 
 </project>

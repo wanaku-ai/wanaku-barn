@@ -142,6 +142,16 @@ jobs:
       working-directory: tests/e2e/ui
       run: npx playwright test --config ../debugger/playwright.config.ts
 
+    - name: Build Route Topology plugin
+      working-directory: apps/ui/topology
+      run: |
+        yarn install --frozen-lockfile
+        yarn build:plugin
+
+    - name: Test Route Topology plugin
+      working-directory: tests/e2e/ui
+      run: npx playwright test --config ../topology/playwright.config.ts
+
     - name: Run Playwright Tests
       working-directory: tests/e2e/ui
       run: npx playwright test
@@ -157,5 +167,6 @@ jobs:
           tests/e2e/ui/playwright-report/
           tests/e2e/ui/test-results/
           tests/e2e/debugger/test-results/
+          tests/e2e/topology/test-results/
         retention-days: 14
         if-no-files-found: ignore
