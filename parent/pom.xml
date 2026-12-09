@@ -67,7 +67,7 @@
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
         <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
-        <quarkus-operator-sdk.version>7.8.0</quarkus-operator-sdk.version>
+        <quarkus-operator-sdk.version>8.0.0</quarkus-operator-sdk.version>
         <quarkus-helm.version>1.5.0</quarkus-helm.version>
         <wanaku-capabilities-sdk.version>0.3.0</wanaku-capabilities-sdk.version>
         <forage.version>1.7.0</forage.version>
