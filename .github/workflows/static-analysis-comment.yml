@@ -19,6 +19,26 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: gh run download "${{ github.event.workflow_run.id }}" -n pr-number -R "${{ github.repository }}"
+    # The artifact comes from a pull request run, which can be a fork that changed the workflow. Accept the
+    # number only if it names the pull request whose head is the commit that run analyzed.
+    - name: Verify PR Number
+      id: pr
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      run: |
+        PR_NUMBER=$(head -c 20 pr-number.txt | tr -d '[:space:]')
+        if [[ ! "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+          echo "::error::pr-number.txt does not hold a pull request number"
+          exit 1
+        fi
+        PR_HEAD_SHA=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.head.sha')
+        if [[ "$PR_HEAD_SHA" != "$RUN_HEAD_SHA" ]]; then
+          echo "::notice::Pull request #${PR_NUMBER} head is not ${RUN_HEAD_SHA}; a newer run comments"
+          exit 0
+        fi
+        echo "number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
     - name: Download Report
       id: report
       continue-on-error: true
@@ -26,11 +46,11 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: gh run download "${{ github.event.workflow_run.id }}" -n static-analysis-report -R "${{ github.repository }}"
     - name: Post or Update PR Comment
-      if: steps.report.outcome == 'success'
+      if: steps.report.outcome == 'success' && steps.pr.outputs.number != ''
       env:
         GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ steps.pr.outputs.number }}
       run: |
-        PR_NUMBER=$(cat pr-number.txt)
         MARKER="<!-- static-analysis-report -->"
         EXISTING=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
           --jq ".[] | select(.body | startswith(\"${MARKER}\")) | .id" | head -1)
@@ -41,14 +61,11 @@ jobs:
           gh pr comment "${PR_NUMBER}" -R "${{ github.repository }}" --body-file static-analysis-report.md
         fi
     - name: Remove Outdated Comment
-      if: steps.report.outcome == 'failure' && github.event.workflow_run.conclusion == 'success'
+      if: steps.report.outcome == 'failure' && github.event.workflow_run.conclusion == 'success' && steps.pr.outputs.number != ''
       env:
         GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ steps.pr.outputs.number }}
       run: |
-        if [ ! -f pr-number.txt ]; then
-          exit 0
-        fi
-        PR_NUMBER=$(cat pr-number.txt)
         MARKER="<!-- static-analysis-report -->"
         EXISTING=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
           --jq ".[] | select(.body | startswith(\"${MARKER}\")) | .id" | head -1)
