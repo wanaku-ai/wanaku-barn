@@ -19,6 +19,7 @@ The Barn backend stores integrations and data for Wanaku. You can use its featur
 - [Semantic router contract](semantic-router-contract.md): the routing definition and the catalog that Barn generates from it.
 - [Audit trail](audit-trail.md): the durable record of changes to Barn resources.
 - [Deployment debugger](deployment-debugger.md): inspect a deployment from the Admin UI.
+- [Route topology](route-topology.md): show the Camel routes of the service templates as a diagram.
 
 ## Next steps
 
