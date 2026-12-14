@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   dispatch:
+    environment: integration-dispatch
     name: Dispatch Integration Tests
     runs-on: ubuntu-latest
     if: >-

@@ -9,6 +9,7 @@ on:
 
 jobs:
   release-build:
+    environment: release
     name: Release artifacts
     runs-on: ${{ matrix.os }}
     permissions:
@@ -104,6 +105,7 @@ jobs:
             out/jreleaser/output.properties
 
   createManifests:
+    environment: publish
     needs: release-build
     runs-on: ubuntu-latest
     permissions:
