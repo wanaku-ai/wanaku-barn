@@ -9,6 +9,7 @@ on:
 
 jobs:
   pre-release-build-linux:
+    environment: release
     name: Build Pre-release Artifacts (Linux)
     runs-on: ubuntu-latest
     permissions:
@@ -91,6 +92,7 @@ jobs:
             out/jreleaser/output.properties
 
   dispatch-integration-tests:
+    environment: release
     needs: pre-release-build-linux
     runs-on: ubuntu-latest
     if: github.repository == 'wanaku-ai/wanaku-barn'

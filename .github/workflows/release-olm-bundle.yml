@@ -35,6 +35,7 @@ permissions:
 
 jobs:
   bundle:
+    environment: publish
     name: Build and publish the bundle
     runs-on: ubuntu-latest
     if: github.repository == 'wanaku-ai/wanaku-barn'
@@ -121,6 +122,7 @@ jobs:
           retention-days: 90
 
   submit:
+    environment: release
     name: Open the community-operators pull request (${{ matrix.target }})
     needs: bundle
     if: github.event.inputs.submit == 'true' && github.repository == 'wanaku-ai/wanaku-barn'
