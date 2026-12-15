@@ -25,5 +25,9 @@ public interface ToolsService {
     @Path("/{name}")
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    WanakuResponse<ToolReference> getByName(@PathParam("name") String name);
+    WanakuResponse<ToolReference> getByName(@PathParam("name") String name, @QueryParam("namespace") String namespace);
+
+    default WanakuResponse<ToolReference> getByName(String name) {
+        return getByName(name, null);
+    }
 }
