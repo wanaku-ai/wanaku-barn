@@ -31,6 +31,7 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
  * <pre>{@code
  * wanaku tools show my-tool
  * wanaku tools show --host http://remote:8080 my-tool
+ * wanaku tools show --namespace production my-tool
  * }</pre>
  */
 @CommandLine.Command(name = "show", description = "Show detailed information about a specific tool")
@@ -43,6 +44,12 @@ public class ToolsShow extends BaseCommand {
             arity = "0..1")
     protected String host;
 
+    @CommandLine.Option(
+            names = {"-N", "--namespace"},
+            description =
+                    "The namespace of the tool. If omitted, the server looks the tool up in its default namespace")
+    private String namespace;
+
     @CommandLine.Parameters(description = "The name of the tool to show", arity = "1")
     private String toolName;
 
@@ -50,13 +57,14 @@ public class ToolsShow extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        toolsService = initAuthenticatedService(ToolsService.class, host);
+        toolsService = initAuthenticatedServiceIfNeeded(toolsService, ToolsService.class, host);
         try {
-            WanakuResponse<ToolReference> response = toolsService.getByName(toolName);
+            WanakuResponse<ToolReference> response = toolsService.getByName(toolName, namespace);
             ToolReference tool = response.data();
 
             if (tool == null) {
-                printer.printWarningMessage("Tool not found: " + toolName);
+                printer.printWarningMessage(
+                        "Tool not found: " + toolName + (namespace != null ? " (namespace: " + namespace + ")" : ""));
                 return EXIT_ERROR;
             }
 

@@ -92,11 +92,27 @@ count  int    The count of facts to retrieve yes
 **Options:**
 
 - `--host <url>`: The API host URL (default: `http://localhost:8080`)
+- `-N`, `--namespace <name>`: The namespace of the tool. If omitted, the router looks the tool up in the `default` namespace
+- `--no-auth`: Do not authenticate. Use it when the router runs without authentication
 
 **Example with remote host:**
 
 ```shell
 wanaku tools show --host http://api.example.com:8080 meow-facts
+```
+
+**Example with a namespace:**
+
+The same tool name can exist in more than one namespace. Select the namespace to show a tool outside `default`:
+
+```shell
+wanaku tools show --namespace production my-tool
+```
+
+**Example against a router without authentication:**
+
+```shell
+wanaku tools show --no-auth --namespace production my-tool
 ```
 
 ### Generating Tools from an OpenAPI Specification
