@@ -98,6 +98,7 @@ make olm-bundle olm-validate   # see docs/operate/operator-olm.md
 
 - Test plans and reusable steps are maintained in [wanaku-tests](https://github.com/wanaku-ai/wanaku-tests), under `plans/` and `plans/common/`
 - Follow the test-plan instructions in wanaku-tests when writing or running plans
+- When a change alters operator, CLI or server behavior, search the wanaku-tests plans for it and update the plans that check it
 
 ## Acceptance Criteria
 
