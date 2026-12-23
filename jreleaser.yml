@@ -71,6 +71,11 @@ distributions:
       - path: apps/ui/debugger/target/distributions/wanaku-debugger-plugin-{{projectVersion}}.zip
     type: BINARY
 
+  wanaku-topology-plugin:
+    artifacts:
+      - path: apps/ui/topology/target/distributions/wanaku-topology-plugin-{{projectVersion}}.zip
+    type: BINARY
+
   cli-native:
     artifacts:
       - path: apps/wanaku-cli/target/distributions/wanaku-cli-{{projectVersion}}-osx-aarch_64.zip
