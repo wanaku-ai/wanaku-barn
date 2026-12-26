@@ -78,7 +78,7 @@ public class CliMain implements Callable<Integer>, QuarkusApplication {
     @Override
     public Integer call() {
         if (versionRequested) {
-            System.out.println("Wanaku CLI version " + VersionHelper.VERSION);
+            System.out.println("Wanaku CLI version " + VersionHelper.VERSION_STRING);
             return BaseCommand.EXIT_OK;
         }
 
