@@ -11,4 +11,10 @@ public class VersionHelperTest {
         Assertions.assertNotEquals("", VersionHelper.VERSION);
         Assertions.assertNotEquals("${project.version}", VersionHelper.VERSION);
     }
+
+    @Test
+    public void testVersionString() {
+        Assertions.assertNotNull(VersionHelper.VERSION_STRING);
+        Assertions.assertTrue(VersionHelper.VERSION_STRING.startsWith(VersionHelper.VERSION));
+    }
 }
