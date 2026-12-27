@@ -8,11 +8,27 @@ on:
         required: true
 
 env:
+  DEVELOPMENT_VERSION: ${{ inputs.currentDevelopmentVersion }}
   CONTAINER_REGISTRY: ${{ vars.CONTAINER_REGISTRY || 'quay.io' }}
   CONTAINER_GROUP: ${{ vars.CONTAINER_GROUP || 'wanaku' }}
 
 jobs:
+  validate-version:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Validate development version
+        shell: bash
+        run: |
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+([._-][a-zA-Z0-9]+)*$'
+          # Reserve eight characters for -aarch64 or -x86_64 in a 128-character tag.
+          if [[ ! "$DEVELOPMENT_VERSION" =~ $version_pattern || ${#DEVELOPMENT_VERSION} -gt 120 ]]; then
+            echo "Expected a version such as 0.4.0-SNAPSHOT with at most 120 characters." >&2
+            exit 1
+          fi
+
   pre-release-build-linux:
+    needs: validate-version
     environment: release
     name: Build Pre-release Artifacts (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -79,14 +95,17 @@ jobs:
       # Each runner pushes an arch-suffixed image; create-manifests assembles the
       # version tag from those, so the tag is a multi-arch manifest list.
       - name: Create a snapshot build (with container push)
+        env:
+          ARCH: ${{ steps.arch.outputs.arch }}
+          JIB_PLATFORM: ${{ matrix.jib-platform }}
         run: |
           mvn --no-transfer-progress -Dnative -Pdist \
           -Dquarkus.container-image.build=true \
           -Dquarkus.container-image.push=true \
-          -Dquarkus.container-image.registry=${{ env.CONTAINER_REGISTRY }} \
-          -Dquarkus.container-image.group=${{ env.CONTAINER_GROUP }} \
-          -Dquarkus.container-image.tag=${{ github.event.inputs.currentDevelopmentVersion }}-${{ steps.arch.outputs.arch }} \
-          -Dquarkus.jib.platforms=${{ matrix.jib-platform }} \
+          -Dquarkus.container-image.registry="$CONTAINER_REGISTRY" \
+          -Dquarkus.container-image.group="$CONTAINER_GROUP" \
+          -Dquarkus.container-image.tag="$DEVELOPMENT_VERSION-$ARCH" \
+          -Dquarkus.jib.platforms="$JIB_PLATFORM" \
           clean package
 
       # JReleaser distributes only linux-x86_64 native artifacts, so one leg publishes.
@@ -96,7 +115,7 @@ jobs:
         env:          
           WANAKU_EARLY_ACCESS: 'true'
           JRELEASER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          JRELEASER_PROJECT_VERSION: ${{ github.event.inputs.currentDevelopmentVersion }}
+          JRELEASER_PROJECT_VERSION: ${{ env.DEVELOPMENT_VERSION }}
           JRELEASER_PROJECT_SNAPSHOT_LABEL: early-access
           JRELEASER_SELECT_CURRENT_PLATFORM: true
           JRELEASER_GPG_PUBLIC_KEY: ${{ secrets.GPG_PUBLIC_KEY }}
@@ -136,4 +155,4 @@ jobs:
       - name: Create and push multi-arch manifests
         if: env.QUAY_USERNAME != '' && env.QUAY_PASSWORD != ''
         run: |
-          ./build-manifests.sh ${{ github.event.inputs.currentDevelopmentVersion }} ${{ env.CONTAINER_REGISTRY }}/${{ env.CONTAINER_GROUP }}
+          ./build-manifests.sh "$DEVELOPMENT_VERSION" "$CONTAINER_REGISTRY/$CONTAINER_GROUP"
