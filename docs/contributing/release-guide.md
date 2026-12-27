@@ -84,7 +84,8 @@ gh workflow run early-access -f currentDevelopmentVersion=$(cat core/core-util/t
 Early builds only produce the Linux x86_64 native executables. The `early-access` workflow sets the
 `WANAKU_EARLY_ACCESS` environment variable when running JReleaser, and the release page template
 (`src/jreleaser/changelog.tpl`) uses it to omit the macOS (aarch64) CLI download link, which is only
-published by the `release-artifacts` workflow.
+published by the `release-artifacts` workflow. Container images are built on x86_64 and aarch64
+runners and published under the version tag as a multi-arch manifest.
 
 ## Manual Release Process
 

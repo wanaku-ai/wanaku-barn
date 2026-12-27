@@ -7,13 +7,25 @@ on:
         description: 'The current development version'
         required: true
 
+env:
+  CONTAINER_REGISTRY: ${{ vars.CONTAINER_REGISTRY || 'quay.io' }}
+  CONTAINER_GROUP: ${{ vars.CONTAINER_GROUP || 'wanaku' }}
+
 jobs:
   pre-release-build-linux:
     environment: release
-    name: Build Pre-release Artifacts (Linux)
-    runs-on: ubuntu-latest
+    name: Build Pre-release Artifacts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            jib-platform: linux/amd64
+          - os: ubuntu-24.04-arm
+            jib-platform: linux/arm64/v8
     steps:
       - name: Determine SDK ref
         id: sdk-ref
@@ -60,15 +72,26 @@ jobs:
           username: ${{ secrets.QUAY_USERNAME }}
           password: ${{ secrets.QUAY_PASSWORD }}
 
+      - name: Set arch
+        id: arch
+        run: echo "arch=$(uname -m)" >> $GITHUB_OUTPUT
+
+      # Each runner pushes an arch-suffixed image; create-manifests assembles the
+      # version tag from those, so the tag is a multi-arch manifest list.
       - name: Create a snapshot build (with container push)
         run: |
           mvn --no-transfer-progress -Dnative -Pdist \
           -Dquarkus.container-image.build=true \
           -Dquarkus.container-image.push=true \
-          -Dquarkus.container-image.additional-tags=${{ github.event.inputs.currentDevelopmentVersion }} \
+          -Dquarkus.container-image.registry=${{ env.CONTAINER_REGISTRY }} \
+          -Dquarkus.container-image.group=${{ env.CONTAINER_GROUP }} \
+          -Dquarkus.container-image.tag=${{ github.event.inputs.currentDevelopmentVersion }}-${{ steps.arch.outputs.arch }} \
+          -Dquarkus.jib.platforms=${{ matrix.jib-platform }} \
           clean package
 
+      # JReleaser distributes only linux-x86_64 native artifacts, so one leg publishes.
       - name: Run JReleaser (Linux)
+        if: matrix.os == 'ubuntu-latest'
         uses: jreleaser/release-action@90ac653bb9c79d11179e65d81499f3f34527dcd5 # v2.5.0
         env:          
           WANAKU_EARLY_ACCESS: 'true'
@@ -86,7 +109,31 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: jreleaser-release-linux
+          name: jreleaser-release-${{ matrix.os }}
           path: |
             out/jreleaser/trace.log
             out/jreleaser/output.properties
+
+  createManifests:
+    environment: release
+    name: Publish multi-architecture container manifests
+    needs: pre-release-build-linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
+      QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Login to Container Registry
+        if: env.QUAY_USERNAME != '' && env.QUAY_PASSWORD != ''
+        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+      - name: Create and push multi-arch manifests
+        if: env.QUAY_USERNAME != '' && env.QUAY_PASSWORD != ''
+        run: |
+          ./build-manifests.sh ${{ github.event.inputs.currentDevelopmentVersion }} ${{ env.CONTAINER_REGISTRY }}/${{ env.CONTAINER_GROUP }}

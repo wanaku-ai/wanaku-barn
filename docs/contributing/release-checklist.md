@@ -70,8 +70,24 @@ gh workflow run release -R wanaku-ai/wanaku-capabilities-java-sdk \
 
 - [ ] Update `wanaku-capabilities-sdk.version` in `parent/pom.xml` to the released
   SDK version (if not already done)
+- [ ] Reset the operator default images of this release to the released tags:
+  `RouterResourceFactory` (`wanaku-server-headless`), `wanaku-server-deployment.yaml`
+  (`wanaku-server`) and `wanaku-barn-deployment.yaml` (`wanaku-barn-backend`). Also reset
+  `SemanticRouterResourceFactory` (`wanaku-semantic-router`) to the tag released by that project.
+  `IntegrationResourceFactory` (`camel-integration-capability`) follows in Phase 3, because that
+  image does not exist yet
+- [ ] Update the tests and docs that repeat those tags: `RouterResourceFactoryTest`,
+  `WanakuRouterHeadlessTest`, `docs/reference/operator-crds.md` and
+  `docs/operate/operator.md`. `mvn verify` catches the tests, but not the docs
 - [ ] Run a full build: `mvn verify`
 - [ ] Confirm all tests pass
+
+> [!NOTE]
+> While those defaults point at development tags (`-SNAPSHOT`, `-dev-early-access`), a node
+> that already pulled such a tag keeps its copy: the operator default pull policy is
+> `IfNotPresent`. When testing a development build on a cluster, set `imagePullPolicy: Always`
+> globally or for the affected component. Released operator versions pin released image tags,
+> so this does not apply to them.
 
 ### Helm Chart (commonly forgotten)
 
@@ -229,6 +245,9 @@ gh workflow run release-artifacts -R wanaku-ai/camel-integration-capability \
 - [ ] GitHub Release created
 - [ ] Container image published to `quay.io/wanaku/camel-integration-capability:${CIC_VERSION}`
 - [ ] Multi-arch manifests created
+- [ ] Set the `IntegrationResourceFactory` default and the `docs/reference/operator-crds.md`
+  entry for `camel-integration-capability` to `${CIC_VERSION}` (the version planned in Phase 0,
+  checked against the published tag above)
 
 ---
 
