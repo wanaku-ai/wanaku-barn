@@ -1,8 +1,12 @@
 name: Label pull request
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  # GitHub blocks pull_request_target in public repositories. "Label pull request trigger" runs on
+  # pull_request and this workflow runs after it, with the base repository token and configuration.
+  # The pull request code is never checked out or run here.
+  workflow_run:
+    workflows: [Label pull request trigger]
+    types: [completed]
 
 permissions:
   contents: read
@@ -11,7 +15,29 @@ permissions:
 jobs:
   labeler:
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request'
     steps:
-      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+      - name: Find pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # workflow_run does not list pull requests from forks, so find the open pull request by its head.
+          PR_NUMBER=$(gh api -X GET "repos/${REPO}/pulls" -f state=open -f head="${HEAD_OWNER}:${HEAD_BRANCH}" \
+            --jq "[.[] | select(.head.sha == \"${HEAD_SHA}\")] | first | .number // empty")
+          if [[ -z "$PR_NUMBER" ]]; then
+            echo "No open pull request has head ${HEAD_SHA}; a newer push has its own run"
+            exit 0
+          fi
+          echo "number=${PR_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Apply pull request labels
+        if: steps.pr.outputs.number != ''
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
+          pr-number: ${{ steps.pr.outputs.number }}
           sync-labels: false

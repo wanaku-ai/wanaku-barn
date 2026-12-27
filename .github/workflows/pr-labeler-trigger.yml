@@ -1,0 +1,16 @@
+# GitHub blocks pull_request_target in public repositories. This workflow runs on pull_request,
+# with no secrets and a read-only token, only to start "Label pull request" through workflow_run.
+name: Label pull request trigger
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request labels
+        run: echo "Labels for this pull request are applied by the 'Label pull request' workflow."
