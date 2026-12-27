@@ -74,8 +74,9 @@ gh workflow run release -R wanaku-ai/wanaku-capabilities-java-sdk \
   `RouterResourceFactory` (`wanaku-server-headless`), `wanaku-server-deployment.yaml`
   (`wanaku-server`) and `wanaku-barn-deployment.yaml` (`wanaku-barn-backend`). Also reset
   `SemanticRouterResourceFactory` (`wanaku-semantic-router`) to the tag released by that project.
-  `IntegrationResourceFactory` (`camel-integration-capability`) follows in Phase 3, because that
-  image does not exist yet
+  Set `IntegrationResourceFactory` (`camel-integration-capability`) to its latest released tag, or
+  to the version planned in Phase 0 if Phase 3 follows directly: the operator released in this
+  phase keeps the tag that is set here
 - [ ] Update the tests and docs that repeat those tags: `RouterResourceFactoryTest`,
   `WanakuRouterHeadlessTest`, `docs/reference/operator-crds.md` and
   `docs/operate/operator.md`. `mvn verify` catches the tests, but not the docs
