@@ -85,7 +85,7 @@ After completing the review, provide a structured report:
 5. **Ask for the target version**: If not provided, ask what version is being released so you can verify version numbers.
 6. **Check git state**: Verify the current branch, whether it's clean, and whether it's up to date with the remote.
 7. **Flag SNAPSHOT dependencies aggressively**: Any `-SNAPSHOT` dependency in a release is a hard blocker.
-8. **Verify cross-module consistency**: Wanaku has many modules (apps/, capabilities/, core/, etc.) — versions must be consistent.
+8. **Verify cross-module consistency**: Wanaku has many modules (apps/, core/, services/, etc.) — versions must be consistent.
 
 ## Project-Specific Knowledge
 
@@ -93,9 +93,9 @@ After completing the review, provide a structured report:
 - **Frontend**: React + Vite in `apps/ui/admin/`, uses Orval for API client generation
 - **CLI**: Picocli + Quarkus in `apps/wanaku-cli/`
 - **Operator**: Java Operator SDK in `apps/wanaku-operator/`, CRDs auto-generated during build
-- **GitHub repo**: `wanaku-ai/wanaku`
+- **GitHub repo**: `wanaku-ai/wanaku-barn`
 - **Issue tracker**: GitHub Issues
-- **Related repos**: `wanaku-ai/wanaku-capabilities-java-sdk`, `wanaku-ai/camel-integration-capability`
+- **Related repos**: `wanaku-ai/wanaku` (Rust-based Wanaku server), `wanaku-ai/wanaku-capabilities-java-sdk`, `wanaku-ai/camel-integration-capability`
 
 ## Important Constraints
 
