@@ -112,8 +112,8 @@ The Wanaku Server has two container images:
 
 | Variant | Default image | Admin UI |
 |---------|---------------|----------|
-| `standard` | `quay.io/wanaku/wanaku-server:0.3.1` | Embedded at `/admin/` |
-| `headless` | `quay.io/wanaku/wanaku-server-headless:0.3.1` | None |
+| `standard` | `quay.io/wanaku/wanaku-server:0.4.0-dev-early-access` | Embedded at `/admin/` |
+| `headless` | `quay.io/wanaku/wanaku-server-headless:0.4.0-dev-early-access` | None |
 
 To deploy the headless variant, set `spec.server.variant: headless`:
 
@@ -330,7 +330,7 @@ When you delete the resource, Kubernetes stops the runtime. The runtime removes 
 | `spec.registration.enabled` | bool | Registers the runtime with the router (default `true`) |
 | `spec.registration.name`, `spec.registration.namespace` | string | Forward name (default: the resource name) and Wanaku namespace (default `default`) |
 | `spec.registration.tokenSecretRef` | object | Secret `name` and `key` (default `token`) of a bearer token for the router management API |
-| `spec.image`, `spec.imagePullPolicy`, `spec.env` | mixed | Runtime image (default `quay.io/wanaku/camel-integration-capability:0.3.0`) and configuration |
+| `spec.image`, `spec.imagePullPolicy`, `spec.env` | mixed | Runtime image (default `quay.io/wanaku/camel-integration-capability:0.4.0-SNAPSHOT`) and configuration |
 
 Set exactly one routes source. `datastore://` references and service catalogs need Wanaku Barn on the router (`spec.barn.enabled: true`).
 

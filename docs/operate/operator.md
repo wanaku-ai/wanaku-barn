@@ -456,7 +456,7 @@ ownership of the CRD fields.
 
 Rename `spec.praxis` to `spec.server` in existing `WanakuRouter` manifests and install
 the updated CRD before applying them. The default engine image is
-`quay.io/wanaku/wanaku-server:0.3.1`.
+`quay.io/wanaku/wanaku-server:0.4.0-dev-early-access`.
 
 The engine Deployment changes from `<router>-praxis` to `<router>-server`, its Service
 from `praxis-<router>` to `server-<router>`, and its PVC from `praxis-volume-claim` to
