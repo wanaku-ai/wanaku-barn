@@ -13,7 +13,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 INTERNAL_REGISTRY="image-registry.openshift-image-registry.svc:5000"
 
 up() {
-  require crc oc podman operator-sdk make mvn
+  require crc oc podman operator-sdk make
 
   if ! crc status 2>/dev/null | grep -q "OpenShift:[[:space:]]*Running"; then
     die "CRC not started. Start crc with \"crc start\""

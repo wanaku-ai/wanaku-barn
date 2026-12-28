@@ -75,10 +75,11 @@ After this is completed successfully, you can announce the release.
 
 ### Early Builds
 
-To release early builds, run:
+To release early builds, run from the branch to build (the target dispatches the workflow for the current
+branch, not for the default one):
 
 ```shell
-gh workflow run early-access -f currentDevelopmentVersion=$(cat core/core-util/target/classes/ai/wanaku/core/util/version.txt)
+make early-builds
 ```
 
 Early builds only produce the Linux x86_64 native executables. The `early-access` workflow sets the

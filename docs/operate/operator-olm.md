@@ -38,7 +38,7 @@ The operator watches the namespace it is installed in, so the bundle supports th
 
 ## Requirements
 
-`mvn`, `podman` (or `docker`, with `CONTAINER_TOOL=docker`) and
+The Maven wrapper `./mvnw` (used by default; pass `MVN=mvn` to use an installed Maven), `podman` (or `docker`, with `CONTAINER_TOOL=docker`) and
 [`operator-sdk`](https://sdk.operatorframework.io/docs/installation/) 1.42+.
 Local cluster tests also need `kubectl`, `docker` and `minikube`, or `oc`, `podman` and `crc`. The commands below run
 from the repository root and delegate to [`apps/wanaku-operator/olm/Makefile`](https://github.com/wanaku-ai/wanaku-barn/blob/main/apps/wanaku-operator/olm/Makefile).
