@@ -3,7 +3,7 @@
 # Run from the repository root through the delegating targets (make olm-bundle, make olm-validate, ...)
 # or directly: make -C apps/wanaku-operator/olm <target>
 #
-# Requirements: mvn, operator-sdk, podman (or docker, set CONTAINER_TOOL=docker). Local testing also needs
+# Requirements: mvnw (or mvn), operator-sdk, podman (or docker, set CONTAINER_TOOL=docker). Local testing also needs
 # minikube (docker) or crc (+ oc, podman).
 
 REPO_ROOT    := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
@@ -11,9 +11,13 @@ OPERATOR_DIR := $(REPO_ROOT)/apps/wanaku-operator
 OLM_DIR      := $(OPERATOR_DIR)/olm
 BUNDLE_DIR   := $(OPERATOR_DIR)/target/bundle/wanaku-operator
 
+MVN          ?= $(REPO_ROOT)/mvnw
+
 # Release version of the bundle: the project version without -SNAPSHOT unless overridden.
-PROJECT_VERSION := $(shell cd $(REPO_ROOT) && mvn -q -o help:evaluate -Dexpression=project.version -DforceStdout 2>/dev/null)
-VERSION         ?= $(patsubst %-SNAPSHOT,%,$(PROJECT_VERSION))
+# The Maven call is lazy and memoized: targets that do not need the version (clean, validate, bundle-image,
+# minikube-*, crc-*, ...) skip it, and it runs at most once when the version is used (help, bundle).
+PROJECT_VERSION = $(eval PROJECT_VERSION := $(shell $(MVN) -q -Dexpression=project.version -DforceStdout -f $(REPO_ROOT)/pom.xml help:evaluate 2>/dev/null))$(PROJECT_VERSION)
+VERSION         ?= $(if $(PROJECT_VERSION),$(patsubst %-SNAPSHOT,%,$(PROJECT_VERSION)),$(error Could not determine the project version from $(REPO_ROOT)/pom.xml))
 
 REGISTRY        ?= quay.io
 GROUP           ?= wanaku
@@ -44,7 +48,7 @@ help:
 # createdAt comes from application.properties unless CREATED_AT is given. replaces and olm.skipRange are optional.
 bundle:
 	rm -rf $(OPERATOR_DIR)/target/bundle
-	cd $(REPO_ROOT) && mvn --no-transfer-progress -pl apps/wanaku-operator -am -DskipTests -Dspotless.check.skip=true \
+	cd $(REPO_ROOT) && $(MVN) --no-transfer-progress -pl apps/wanaku-operator -am -DskipTests -Dspotless.check.skip=true \
 		-Dquarkus.container-image.registry=$(REGISTRY) \
 		-Dquarkus.container-image.group=$(GROUP) \
 		-Dquarkus.container-image.tag=$(VERSION) \

@@ -1,80 +1,103 @@
 GRAAL_VERSION?=21.0.2-graalce
-WANAKU_VERSION := $(shell cat core/core-util/target/classes/ai/wanaku/core/util/version.txt)
 
 HOST?=localhost
 API_ENDPOINT?=http://$(HOST):8080
 
 mkfile_path := $(abspath $(lastword $(MAKEFILE_LIST)))
 mkfile_dir := $(dir $(mkfile_path))
+MVN ?= $(mkfile_dir)mvnw
+# Read the version from the POM (source of truth); version.txt is a Maven build artifact.
+# Lazy and memoized: Maven runs once, only for the targets that need the version, and an empty result is an error.
+WANAKU_VERSION = $(eval WANAKU_VERSION := $(shell $(MVN) -q -DforceStdout -Dexpression=project.version -f $(mkfile_dir)pom.xml help:evaluate 2>/dev/null))$(or $(WANAKU_VERSION),$(error Could not determine the project version from $(mkfile_dir)pom.xml))
+# No recipe reads it from the environment; exporting it would force the Maven call on every target
+unexport WANAKU_VERSION
 WANAKU_CLI_CMD:= java -jar $(mkfile_dir)/apps/wanaku-cli/target/quarkus-app/quarkus-run.jar
 WANAKU_LOCAL_CONFIG_DIR:=$(HOME)/Sync/Data/util/devel/wanaku
 
-help:
-	@echo Make sure to adjust your environment to use Graal. For instance, run "sdk use ${GRAAL_VERSION}"
+.DEFAULT_GOAL := help
 
-prepare:
+help:  ## Display this help
+	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[0-9A-Za-z_%-]+:.*?##/ { printf "  \033[36m%-30s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+	@echo
+	@echo "Make sure to adjust your environment to use Graal. For instance, run \"sdk use $(GRAAL_VERSION)\""
+
+##@ Native CLI
+
+prepare:  ## Print the GraalVM switch command
 	@echo sdk use java ${GRAAL_VERSION}
 
-cli-native:
+cli-native:  ## Build the native CLI with GraalVM
 	export GRAALVM_HOME=$(JAVA_HOME)
-	mvn -DskipTests -Dnative clean package
+	$(MVN) -DskipTests -Dnative clean package
 
-dist-native:
+dist-native:  ## Build the native distribution with GraalVM
 	export GRAALVM_HOME=$(JAVA_HOME)
-	mvn -Pdist -Dnative clean package
+	$(MVN) -Pdist -Dnative clean package
 
-install:
+install:  ## Install the native CLI binaries into ~/bin
 	mkdir -p $(HOME)/bin
 	install -m755 apps/wanaku-cli/target/wanaku-cli-$(WANAKU_VERSION)-runner $(HOME)/bin/wanaku
 	install -m755 apps/wanaku-keycloak-admin/target/wanaku-keycloak-admin-$(WANAKU_VERSION)-runner $(HOME)/bin/wanaku-keycloak-admin
 	ln -sf $(HOME)/bin/wanaku $(HOME)/bin/wk
 
-load-meta:
+##@ Backend
+
+backend-dev:  ## Run the Barn backend in dev mode (logs in apps/wanaku-barn-backend/target/logs/wanaku.log)
+	$(MVN) -q -DskipTests -pl :core-util,:core-services-api,:core-mcp-client -am install
+	cd apps/wanaku-barn-backend && $(MVN) -DskipUI=true -Dquarkus.analytics.disabled=true quarkus:dev
+
+##@ Test data
+
+load-meta:  ## Register the meta tools that list tools and resources
 	$(WANAKU_CLI_CMD) tools add -n "wanaku-tools-list" --description "List tools available on the Wanaku MCP router" --uri "http://localhost:8080/api/v1/tools/list" --type http
 	$(WANAKU_CLI_CMD) tools add -n "wanaku-resources-list" --description "List resources available on the Wanaku MCP router" --uri "http://localhost:8080/api/v1/resources/list" --type http
 
-test-resources:
+test-resources:  ## Expose the sample file and directory resources
 	$(WANAKU_CLI_CMD) resources expose --host $(API_ENDPOINT) --location=$(mkfile_dir)/tests/data/files/wanaku.txt --mimeType=text/plain --description="Sample resource added via CLI" --name="sample-file" --type=file
 	$(WANAKU_CLI_CMD) resources expose --host $(API_ENDPOINT) --location=$(mkfile_dir)./tests/data/files --mimeType=text/plain --description="Sample resource dir added via CLI" --name="sample-dir" --type=file
 
-test-tools-http-ns1:
+test-tools-http-ns1:  ## Add the HTTP test tools to the restricted namespace
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "meow-facts-ns1" --namespace "restricted" --description "Retrieve random facts about cats" --uri "https://meowfacts.herokuapp.com?count={count or 1}" --type http --property "count:int,The count of facts to retrieve" --required count
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "dog-facts-ns1" --namespace "restricted" --description "Retrieve random facts about dogs" --uri "https://dogapi.dog/api/v2/facts?limit={count or 1}" --type http  --property "count:int,The count of facts to retrieve" --required count
 
-test-tools-http:
+test-tools-http:  ## Add the HTTP test tools
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "meow-facts" --description "Retrieve random facts about cats" --uri "https://meowfacts.herokuapp.com?count={count or 1}" --type http --property "count:int,The count of facts to retrieve" --required count
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "dog-facts" --description "Retrieve random facts about dogs" --uri "https://dogapi.dog/api/v2/facts?limit={count or 1}" --type http  --property "count:int,The count of facts to retrieve" --required count
 
-test-tools: test-tools-http
+test-tools: test-tools-http  ## Add the HTTP, Camel, Tavily and exec test tools
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "camel-rider-quote-generator" --description "Generate a random quote from a Camel rider" --uri "file://$(mkfile_dir)/tests/data/routes/camel-route/hello-quote.camel.yaml" --type camel-yaml
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "tavily-search" --description "Search on the internet using Tavily" --uri "tavily://search" --type tavily --configuration-from-file $(WANAKU_LOCAL_CONFIG_DIR)/tavily-configuration.properties --secrets-from-file $(WANAKU_LOCAL_CONFIG_DIR)/tavily-secrets.properties
 	$(WANAKU_CLI_CMD) tools add --host $(API_ENDPOINT) -n "laptop-order" --description "Use the request system to order a new laptop" --uri "$(HOME)/.jbang/bin/camel run --max-messages=1 $(mkfile_dir)/tests/data/routes/camel-route/camel-jbang-quote.camel.yaml" --type exec
 
-clean-http-test-tools:
+clean-http-test-tools:  ## Remove the HTTP test tools
 	$(WANAKU_CLI_CMD) tools remove --name "meow-facts"
 	$(WANAKU_CLI_CMD) tools remove --name "dog-facts"
 
-clean-test-tools: clean-http-test-tools
+clean-test-tools: clean-http-test-tools  ## Remove all test tools
 	$(WANAKU_CLI_CMD) tools remove --name "camel-rider-quote-generator"
 	$(WANAKU_CLI_CMD) tools remove --name "tavily-search"
 	$(WANAKU_CLI_CMD) tools remove --name "laptop-order"
 
-clean-test-resources:
+clean-test-resources:  ## Remove the sample resources
 	$(WANAKU_CLI_CMD) resources remove --name "sample-file"
 	$(WANAKU_CLI_CMD) resources remove --name "sample-dir"
 
-clean-data: clean-test-resources clean-test-tools
+clean-data: clean-test-resources clean-test-tools  ## Remove all test data and list what remains
 	$(WANAKU_CLI_CMD) resources list
 	$(WANAKU_CLI_CMD) tools list
 
-load-test: test-resources test-tools
+load-test: test-resources test-tools  ## Add the test data and list the registered resources and tools
 	$(WANAKU_CLI_CMD) targets resources list
 	$(WANAKU_CLI_CMD) targets tools list
 
-early-builds:
-	gh workflow run early-access --ref $$(git rev-parse --abbrev-ref HEAD) -f currentDevelopmentVersion=$$(cat core/core-util/target/classes/ai/wanaku/core/util/version.txt)
+##@ Release
+
+early-builds:  ## Trigger the early-access workflow for the current branch
+	gh workflow run early-access --ref $$(git rev-parse --abbrev-ref HEAD) -f currentDevelopmentVersion=$(WANAKU_VERSION)
+
+##@ OLM
 
 # OLM bundle targets (see docs/operate/operator-olm.md): olm-bundle, olm-validate, olm-bundle-image,
 # olm-minikube-up, olm-minikube-smoke, olm-minikube-down, olm-crc-up, olm-crc-smoke, olm-crc-down
-olm-%:
-	$(MAKE) -C apps/wanaku-operator/olm $*
+olm-%:  ## Run an OLM target from apps/wanaku-operator/olm/Makefile (for example olm-bundle)
+	$(MAKE) -C apps/wanaku-operator/olm MVN="$(MVN)" $*

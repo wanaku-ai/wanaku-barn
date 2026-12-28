@@ -16,7 +16,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 IN_CLUSTER_BUNDLE="localhost:5000/wanaku/wanaku-operator-bundle:${LOCAL_VERSION}"
 
 up() {
-  require minikube kubectl docker operator-sdk make mvn
+  require minikube kubectl docker operator-sdk make
   minikube status >/dev/null 2>&1 || die "minikube is not running. Start it with: minikube start"
 
   if ! kubectl get crd clusterserviceversions.operators.coreos.com >/dev/null 2>&1; then

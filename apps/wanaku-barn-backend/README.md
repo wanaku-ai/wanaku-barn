@@ -47,7 +47,7 @@ java -jar target/quarkus-app/quarkus-run.jar
 ### Container
 
 ```shell
-podman run -p 8080:8080 quay.io/wanaku/wanaku-barn-backend:latest
+podman run -p 8180:8180 quay.io/wanaku/wanaku-barn-backend:latest
 ```
 
 ## Configuration
@@ -56,7 +56,7 @@ Key configuration properties (see [Configuration Guide](../../docs/reference/con
 
 ```properties
 # HTTP
-quarkus.http.port=8080
+quarkus.http.port=8180
 
 # Persistence
 wanaku.persistence.infinispan.base-folder=${wanaku.home}/barn/
@@ -65,9 +65,9 @@ wanaku.persistence.infinispan.base-folder=${wanaku.home}/barn/
 
 ## API Endpoints
 
-- **Management API**: `http://localhost:8080/api/`
-- **Web UI**: `http://localhost:8080/`
-- **Health**: `http://localhost:8080/q/health`
+- **Management API**: `http://localhost:8180/api/`
+- **Web UI**: `http://localhost:8180/`
+- **Health**: `http://localhost:8180/q/health`
 
 ## Related Documentation
 
