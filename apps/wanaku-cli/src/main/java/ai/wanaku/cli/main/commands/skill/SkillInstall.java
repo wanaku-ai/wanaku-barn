@@ -8,10 +8,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
 import ai.wanaku.cli.main.support.WanakuPrinter;
+import ai.wanaku.core.util.VersionHelper;
 import picocli.CommandLine;
 
 /** Installs bundled skills into an agent-specific or explicitly selected directory. */
@@ -19,6 +22,14 @@ import picocli.CommandLine;
         name = "install",
         description = "Install bundled skills; existing skill directories are not overwritten")
 public class SkillInstall extends BaseCommand {
+    // Bundled skills link to this repository on main, in any of the GitHub URL forms.
+    private static final Pattern MAIN_LINK =
+            Pattern.compile("(https://(?:github\\.com/wanaku-ai/wanaku-barn/(?:blob|tree|raw)"
+                    + "|raw\\.githubusercontent\\.com/wanaku-ai/wanaku-barn)/)(?:refs/heads/)?main/");
+
+    // Not final so that tests can install as a release or as a pre-release build.
+    String version = VersionHelper.VERSION;
+
     @CommandLine.Option(names = "--codex", description = "Install to ~/.codex/skills/")
     private boolean codex;
 
@@ -75,7 +86,12 @@ public class SkillInstall extends BaseCommand {
                 Path file = target.resolve(resource);
                 Files.createDirectories(file.getParent());
                 try (InputStream input = openResource(loader, "skills/" + resource)) {
-                    Files.copy(input, file);
+                    if (resource.endsWith(".md")) {
+                        String content = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                        Files.writeString(file, render(content, version), StandardOpenOption.CREATE_NEW);
+                    } else {
+                        Files.copy(input, file);
+                    }
                 }
             }
             printer.printSuccessMessage(String.format("Skills installed to '%s'", target));
@@ -86,6 +102,23 @@ public class SkillInstall extends BaseCommand {
                             + ". Check the destination path and permissions; if bundled resources are missing, reinstall the CLI.");
             return EXIT_ERROR;
         }
+    }
+
+    /**
+     * Points the links to this repository at the Git ref that matches the CLI version: the release
+     * tag for a stable version, {@code main} for a pre-release such as a snapshot.
+     *
+     * @param content the bundled skill text, with its repository links on {@code main}
+     * @param version the CLI version
+     * @return the text to install
+     */
+    static String render(String content, String version) {
+        // A qualified version (-SNAPSHOT, -RC1, ...) has no documentation of its own.
+        if (!version.matches("\\d+(\\.\\d+)*")) {
+            return content;
+        }
+        // The tag name comes from .github/workflows/release.yml (-Dtag=wanaku-<version>).
+        return MAIN_LINK.matcher(content).replaceAll("$1wanaku-" + version + "/");
     }
 
     private InputStream openResource(ClassLoader loader, String resource) throws IOException {

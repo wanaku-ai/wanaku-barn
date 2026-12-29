@@ -49,6 +49,18 @@ Without `--to`, specify exactly one agent flag. Existing skill directories are n
 overwritten; installation fails before copying if any bundled skill already exists.
 Other skills in the destination are preserved.
 
+### Documentation links in installed skills
+
+The installed skills link to the documentation that matches the CLI that installed them:
+
+| CLI version | Links point to |
+|-------------|----------------|
+| Stable release, such as `0.3.1` | The release tag, `wanaku-0.3.1` |
+| Pre-release, such as `0.4.0-SNAPSHOT` or an early-access build | The `main` branch |
+
+The links are absolute, so they resolve from any destination, including a custom `--to`
+directory. Links between skills stay relative, because the skills are installed side by side.
+
 ### Other agents
 
 Any coding agent that can read markdown instructions can use these skills directly: point the
@@ -66,3 +78,25 @@ for further detail.
 4. Add the skill files to `apps/wanaku-cli/src/main/resources/skills/index.txt` so the CLI
    can discover them from its packaged resources.
 5. Add the new skill to the table above and link related skills from the body.
+
+### Version-aware references
+
+Write every link to a file in this repository, such as a documentation page or a CRD schema,
+as an absolute GitHub URL on `main`:
+
+```markdown
+[Operator guide](https://github.com/wanaku-ai/wanaku-barn/blob/main/docs/operate/operator.md)
+```
+
+Nothing else is needed. `wanaku skill install` replaces `main` with the release tag when the
+CLI is a stable release, and leaves it alone for a pre-release. It does this for the
+`blob/main/`, `tree/main/` and `raw/main/` forms and for `raw.githubusercontent.com` URLs,
+with or without `refs/heads/` before `main`, in the Markdown files of a skill; other files
+are copied as they are.
+
+Do not use paths relative to the repository, such as `../../docs/...`: they stop resolving
+once the skill is installed. Link to another skill with a relative path, such as
+`../wanaku-operator/SKILL.md`.
+
+The tag name, `wanaku-<version>`, is set in `.github/workflows/release.yml`. If the tag
+scheme changes there, update `SkillInstall` to match.

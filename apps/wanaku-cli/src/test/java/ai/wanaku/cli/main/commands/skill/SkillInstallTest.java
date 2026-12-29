@@ -9,9 +9,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.regex.Pattern;
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.CliMain;
 import ai.wanaku.cli.main.support.WanakuPrinter;
+import ai.wanaku.core.util.VersionHelper;
 import picocli.CommandLine;
 
 import org.junit.jupiter.api.AfterEach;
@@ -23,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -32,8 +35,14 @@ class SkillInstallTest {
     private static final List<String> SKILLS =
             List.of("wanaku-mcp-basics", "wanaku-operator", "wanaku-service-catalogs");
 
+    private static final String REPOSITORY = "https://github.com/wanaku-ai/wanaku-barn/";
+    private static final Pattern MAIN_REF = Pattern.compile("wanaku-barn/(?:\\w+/)?(?:refs/heads/)?main/");
+
     @TempDir
     Path tempDir;
+
+    // A pre-release installs the bundled files unchanged, whatever version the build itself has.
+    private String version = "1.2.3-SNAPSHOT";
 
     private String originalHome;
     private ClassLoader originalLoader;
@@ -176,6 +185,48 @@ class SkillInstallTest {
     }
 
     @Test
+    void rendersRepositoryLinksForStableVersionsOnly() {
+        String raw = "https://raw.githubusercontent.com/wanaku-ai/wanaku-barn/";
+        String template = "[doc](%1$sblob/%3$s/docs/cli/index.md) [dir](%1$stree/%3$s/docs/) [raw](%1$sraw/%3$s/a.yaml)"
+                + " [schema](%2$s%3$s/a.yaml) [skill](../wanaku-operator/SKILL.md)"
+                + " [other](https://github.com/wanaku-ai/wanaku/blob/main/README.md) `git checkout main/`";
+        String bundled = String.format(template, REPOSITORY, raw, "main");
+
+        assertEquals(String.format(template, REPOSITORY, raw, "wanaku-1.2.3"), SkillInstall.render(bundled, "1.2.3"));
+        // The form that the Raw button of GitHub gives; a tag takes no refs/heads/ prefix.
+        assertEquals(
+                "[schema](" + raw + "wanaku-1.2.3/a.yaml)",
+                SkillInstall.render("[schema](" + raw + "refs/heads/main/a.yaml)", "1.2.3"));
+        for (String preRelease : List.of("1.2.3-SNAPSHOT", "1.2.3-RC1", "early-access")) {
+            assertEquals(bundled, SkillInstall.render(bundled, preRelease), preRelease);
+        }
+    }
+
+    @Test
+    void stableInstallLinksEverySkillToTheReleaseTag() throws Exception {
+        version = "1.2.3";
+        Path custom = tempDir.resolve("nested/custom/skills");
+        assertEquals(0, install("--to", custom.toString()));
+        boolean linksToTag = false;
+        for (String skill : SKILLS) {
+            String installed = Files.readString(custom.resolve(skill + "/SKILL.md"));
+            linksToTag |= installed.contains(REPOSITORY + "blob/wanaku-1.2.3/docs/");
+            // No repository link may be left on main, in any URL form.
+            assertFalse(MAIN_REF.matcher(installed).find(), skill);
+            try (InputStream input = originalLoader.getResourceAsStream("skills/" + skill + "/SKILL.md")) {
+                String bundled = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+                assertEquals(SkillInstall.render(bundled, "1.2.3"), installed, skill);
+            }
+        }
+        assertTrue(linksToTag);
+    }
+
+    @Test
+    void installsForTheBuildVersionByDefault() {
+        assertEquals(VersionHelper.VERSION, new SkillInstall().version);
+    }
+
+    @Test
     void installsFromJarResources() throws Exception {
         Path jar = tempDir.resolve("skills.jar");
         try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(jar))) {
@@ -217,6 +268,7 @@ class SkillInstallTest {
 
     private int install(String... args) {
         SkillInstall command = new SkillInstall();
+        command.version = version;
         new CommandLine(command).parseArgs(args);
         return command.doCall(terminal, printer);
     }
