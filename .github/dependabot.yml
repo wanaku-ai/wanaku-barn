@@ -15,3 +15,48 @@ updates:
       # The Quarkus Operator SDK BOM of the Quarkus platform manages the Java Operator SDK version.
       # Upgrade it with the Quarkus platform, not alone.
       - dependency-name: "io.javaoperatorsdk:*"
+
+  # Each UI module has its own entry, because the labels are set per entry.
+  # Minor and patch updates come in one pull request per module. This also keeps react and
+  # react-dom, which must have the same version, together.
+  - package-ecosystem: "npm" # Also covers Yarn
+    directory: "/apps/ui/admin"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "UI", "ui/admin"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/apps/ui/debugger"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "UI", "ui/debugger"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/apps/ui/topology"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "UI", "ui/topology"]
+    groups:
+      # Kaoto needs a matching Camel catalog, so update both together.
+      # Keep this group first: a dependency goes to the first group that matches.
+      kaoto:
+        patterns:
+          - "@kaoto/kaoto"
+          - "@kaoto/camel-catalog"
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/tests/e2e/ui"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "UI", "tests/e2e"]
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
