@@ -15,21 +15,35 @@ async function storedFile(page: Page, entry: DataStore, response: DataStore = en
   return requestedIds;
 }
 
-test('download the persisted semantic catalog as ZIP without changing binary bytes', async ({ page }) => {
-  const bytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff, 0x80, 0x0a]);
-  const entry: DataStore = { id: 'catalog-1', name: 'semantic-support-r1', labels: { 'wanaku.type': 'catalog', 'semantic.immutable': 'true' } };
-  const requests = await storedFile(page, entry, { ...entry, data: bytes.toString('base64') });
-  const download = await downloadDataStore(page, entry.name!);
-  expect(download.filename).toBe('semantic-support-r1.zip');
-  expect(download.bytes).toEqual(bytes);
-  expect(requests).toEqual(['catalog-1']);
-});
+for (const labels of [
+  { 'wanaku.type': 'catalog', 'semantic.immutable': 'true' },
+  { 'wanaku.type': 'catalog' },
+  { 'wanaku.type': 'catalog.removed' },
+  { 'wanaku.type': 'template' },
+  { 'wanaku.type': 'template.removed' },
+]) {
+  const title = Object.entries(labels).map(([key, value]) => `${key}=${value}`).join(', ');
+  test(`download ${title} as ZIP without changing binary bytes`, async ({ page }) => {
+    const bytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff, 0x80, 0x0a]);
+    const entry: DataStore = { id: 'catalog-1', name: 'support-r1', labels };
+    const requests = await storedFile(page, entry, { ...entry, data: bytes.toString('base64') });
+    const download = await downloadDataStore(page, entry.name!);
+    expect(download.filename).toBe('support-r1.zip');
+    expect(download.bytes).toEqual(bytes);
+    expect(requests).toEqual(['catalog-1']);
+  });
+}
 
-for (const type of ['semantic-definition', 'semantic-publication', 'semantic-current-publication']) {
+const jsonRecords: [string, unknown][] = [
+  ['semantic-definition', { name: 'Support café', instructions: 'Handle invoices — choose billing.' }],
+  ['semantic-publication', { name: 'Support café', instructions: 'Handle invoices — choose billing.' }],
+  ['semantic-current-publication', { revision: `r${'a'.repeat(24)}` }],
+  ['semantic-expert', { id: 'support', name: 'Support expert' }],
+  ['semantic-expert-initialization', true],
+];
+
+for (const [type, record] of jsonRecords) {
   test(`download ${type} as unchanged UTF-8 JSON`, async ({ page }) => {
-    const record = type === 'semantic-current-publication'
-      ? { revision: `r${'a'.repeat(24)}` }
-      : { name: 'Support café', instructions: 'Handle invoices — choose billing.' };
     const data = JSON.stringify(record);
     const entry: DataStore = { id: type, name: type, data, labels: { 'wanaku.type': type } };
     await storedFile(page, entry);
@@ -42,6 +56,35 @@ for (const type of ['semantic-definition', 'semantic-publication', 'semantic-cur
     await expect(page.getByRole('dialog')).not.toContainText('Failed to decode data');
   });
 }
+
+for (const { type, name, data, filename } of [
+  {
+    type: 'kamelet-revision',
+    name: `kamelet-revision-support-${'a'.repeat(64)}`,
+    data: '# Exact café — unchanged\napiVersion: camel.apache.org/v1\nkind: Kamelet\nmetadata:\n  name: support\n',
+    filename: `kamelet-revision-support-${'a'.repeat(64)}.yaml`,
+  },
+  { type: 'kamelet-current', name: 'kamelet-current-support', data: 'a'.repeat(64), filename: 'kamelet-current-support.txt' },
+]) {
+  test(`download ${type} as unchanged plain text without Base64 decoding`, async ({ page }) => {
+    const entry: DataStore = { id: type, name, data, labels: { 'wanaku.type': type } };
+    await storedFile(page, entry);
+    const download = await downloadDataStore(page, name);
+    expect(download.filename).toBe(filename);
+    expect(download.bytes).toEqual(Buffer.from(data, 'utf8'));
+    await page.getByRole('button', { name: 'View', exact: true }).click();
+    await expect(page.getByRole('dialog').locator('pre')).toHaveText(data);
+  });
+}
+
+test('keep an existing extension whatever its case', async ({ page }) => {
+  const bytes = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+  const entry: DataStore = { id: 'catalog-1', name: 'Support.ZIP', labels: { 'wanaku.type': 'catalog' } };
+  await storedFile(page, entry, { ...entry, data: bytes.toString('base64') });
+  const download = await downloadDataStore(page, entry.name!);
+  expect(download.filename).toBe('Support.ZIP');
+  expect(download.bytes).toEqual(bytes);
+});
 
 test('preserve uploaded filenames and allow downloads for a row without an ID', async ({ page }) => {
   const bytes = Buffer.from([0x00, 0xfe, 0xff, 0x80]);
@@ -94,6 +137,21 @@ test('show persisted labels and audit metadata, search and filter stored records
   await page.getByLabel('Filter by stored type').selectOption('catalog');
   await expect(page.getByText('No records match your search and type filter.')).toBeVisible();
 });
+
+for (const type of ['semantic-expert', 'semantic-expert-initialization']) {
+  test(`disable deleting ${type} records owned by the expert API`, async ({page}) => {
+    const entries = [
+      {id: `${type}-1`, name: `${type}-1`, labels: {'wanaku.type': type}, data: '{}'},
+      {id: 'definition-1', name: 'definition-1', labels: {'wanaku.type': 'semantic-definition'}, data: '{}'},
+    ];
+    await page.route('**/api/v1/data-store', route => route.fulfill({json: {data: entries}}));
+    await page.goto('./#/data-stores');
+    const expert = page.getByRole('row').filter({has: page.getByRole('cell', {name: `${type}-1`, exact: true})});
+    await expect(expert.getByRole('button', {name: 'Managed record: delete from its feature page'})).toBeDisabled();
+    const definition = page.getByRole('row').filter({has: page.getByRole('cell', {name: 'definition-1', exact: true})});
+    await expect(definition.getByRole('button', {name: 'Delete', exact: true})).toBeEnabled();
+  });
+}
 
 for (const revision of [0, 7]) test(`confirm deletion and send persisted revision ${revision}`,  async ({page}) => {
   const entry = {id: 'upload-1', name: 'Notes', revision, data: Buffer.from('hello').toString('base64')};

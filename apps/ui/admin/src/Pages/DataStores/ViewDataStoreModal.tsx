@@ -1,7 +1,7 @@
 import React from "react";
 import {InlineNotification, Modal} from "@carbon/react";
 import type {DataStoreRecord} from "../../models";
-import {formatTimestamp, recordType} from "./data-store-display";
+import {decodeBase64, formatTimestamp, payloadFormat, recordType} from "./data-store-display";
 import "./data-stores.scss";
 
 interface ViewDataStoreModalProps {
@@ -14,8 +14,7 @@ type ContentPreview = {status: "text"; content: string} | {status: "unavailable"
 function previewContent(record: DataStoreRecord): ContentPreview {
   if (!record.data) return {status: "unavailable", message: "This record has no stored content."};
   try {
-    const plainJson = ["semantic-definition", "semantic-publication", "semantic-current-publication"].includes(recordType(record));
-    const bytes = plainJson ? undefined : Uint8Array.from(atob(record.data), character => character.charCodeAt(0));
+    const bytes = payloadFormat(record).encoding === "text" ? undefined : decodeBase64(record.data);
     // ZIP archives and other binary files are available through Download, rather than rendered as text.
     const content = bytes ? new TextDecoder("utf-8", {fatal: true}).decode(bytes) : record.data;
     if (content.includes("\u0000") || content.startsWith("PK\u0003\u0004")) {
