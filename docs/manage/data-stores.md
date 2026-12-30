@@ -9,7 +9,7 @@ The admin UI's **Data Stores** page lists records from the backend data store. E
 
 Search by name, ID, label key or value, or audit actor. Combine search with the stored type filter and use pagination to browse the results. **View** shows the ID, all labels, audit actors, and a text preview with formatted JSON where possible. Binary content remains available through **Download**. Semantic and Kamelet records store plain text and download as JSON, YAML or plain text; catalogs and templates download as ZIP files; uploaded files retain their names.
 
-Deleting an ordinary upload requires confirmation and sends its recorded revision to avoid deleting a changed record. Managed catalogs, templates, Kamelets and immutable records have deletion disabled; manage those through their corresponding feature pages.
+Deleting an ordinary upload requires confirmation and sends its recorded revision to avoid deleting a changed record. Managed catalogs, templates, Kamelets, semantic experts and immutable records have deletion disabled; manage those through their corresponding feature pages.
 
 ## Manage data stores with the CLI
 
