@@ -49,7 +49,9 @@ Without `--to`, specify exactly one agent flag. Existing skill directories are n
 overwritten; installation fails before copying if any bundled skill already exists.
 To install the skills again, for example after upgrading the CLI, first remove the directories
 that the error message lists.
-Other skills in the destination are preserved.
+Other skills in the destination are preserved. If copying fails or is interrupted with Ctrl+C,
+the command removes the files and directories that it created, so you can run it again once the
+cause is fixed.
 
 ### Documentation links in installed skills
 
