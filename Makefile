@@ -26,19 +26,27 @@ help:  ## Display this help
 prepare:  ## Print the GraalVM switch command
 	@echo sdk use java ${GRAAL_VERSION}
 
-cli-native:  ## Build the native CLI with GraalVM
-	export GRAALVM_HOME=$(JAVA_HOME)
-	$(MVN) -DskipTests -Dnative clean package
+cli-native:  ## Build only the native Wanaku CLI and its dependencies with GraalVM
+	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -DskipTests -Dnative -pl apps/wanaku-cli -am clean package
 
-dist-native:  ## Build the native distribution with GraalVM
-	export GRAALVM_HOME=$(JAVA_HOME)
-	$(MVN) -Pdist -Dnative clean package
+keycloak-admin-native:  ## Build only the native Keycloak admin CLI and its dependencies with GraalVM
+	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -DskipTests -Dnative -pl apps/wanaku-keycloak-admin -am clean package
 
-install:  ## Install the native CLI binaries into ~/bin
+tools-native: cli-native keycloak-admin-native  ## Build all native CLI tools with GraalVM
+
+dist-native:  ## Build the native distribution for all modules with GraalVM
+	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -Pdist -Dnative clean package
+
+install-cli:  ## Install the native CLI binary into ~/bin
 	mkdir -p $(HOME)/bin
 	install -m755 apps/wanaku-cli/target/wanaku-cli-$(WANAKU_VERSION)-runner $(HOME)/bin/wanaku
-	install -m755 apps/wanaku-keycloak-admin/target/wanaku-keycloak-admin-$(WANAKU_VERSION)-runner $(HOME)/bin/wanaku-keycloak-admin
 	ln -sf $(HOME)/bin/wanaku $(HOME)/bin/wk
+
+install-keycloak-admin:  ## Install the native Keycloak admin CLI binary into ~/bin
+	mkdir -p $(HOME)/bin
+	install -m755 apps/wanaku-keycloak-admin/target/wanaku-keycloak-admin-$(WANAKU_VERSION)-runner $(HOME)/bin/wanaku-keycloak-admin
+
+install: install-cli install-keycloak-admin  ## Install the native CLI and Keycloak admin CLI binaries into ~/bin
 
 ##@ Backend
 
