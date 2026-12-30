@@ -11,6 +11,7 @@ import {
 import { Add, Renew } from "@carbon/react/icons";
 import type { KameletSummary } from "../../models";
 import { getErrorMessage } from "../../utils/error";
+import { MIME_YAML_UTF8 } from "../../utils/mime-types";
 import { kameletApi } from "./api";
 import { KameletCards } from "./KameletCards";
 import { UploadKameletModal } from "./UploadKameletModal";
@@ -63,7 +64,7 @@ export function KameletsPage() {
       if (definition.yaml === undefined)
         throw new Error("Barn returned no YAML for this Kamelet.");
       const blob = new Blob([definition.yaml], {
-        type: "application/yaml;charset=utf-8",
+        type: MIME_YAML_UTF8,
       });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
