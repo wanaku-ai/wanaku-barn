@@ -33,7 +33,13 @@ mvn -Pdist clean package
 
 ## Building with Native CLI Support
 
-To build the project with native CLI support, run:
+To build only the native CLI and its dependencies, run:
+
+```shell
+mvn -DskipTests -Dnative -pl apps/wanaku-cli -am clean package
+```
+
+To build all modules with native support (including the backend and its Admin UI), run:
 
 ```shell
 mvn -Pnative clean package
@@ -47,8 +53,10 @@ into your `$HOME/bin/` directory by running:
 ```shell
 eval $(make prepare)
 make cli-native
-make install
+make install-cli
 ```
+
+To install both native CLI tools, run `make tools-native` and then `make install`.
 
 See [PATH Configuration](../cli/install.md#path-configuration) if `$HOME/bin` is not on your default `PATH`.
 

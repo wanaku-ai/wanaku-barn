@@ -63,7 +63,7 @@ npm run lint         # ESLint
 # Native CLI build
 make cli-native
 
-# Install CLI to ~/bin
+# Install native CLI binaries to ~/bin (run after make tools-native)
 make install
 
 # OLM bundle (operator)
