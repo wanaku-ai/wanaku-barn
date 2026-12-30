@@ -45,7 +45,7 @@ Walk through each item systematically:
 - [ ] No TODO/FIXME/HACK comments that indicate incomplete work for this release
 - [ ] API compatibility verified (no unintended breaking changes in `WanakuResponse<T>` or REST endpoints)
 - [ ] Frontend builds successfully (`cd apps/ui/admin && npm run build`)
-- [ ] Native CLI builds if applicable (`make cli-native`)
+- [ ] Native CLI builds if applicable (`make tools-native`)
 - [ ] Integration tests pass (check `tests/` directory)
 - [ ] License headers present on all source files
 - [ ] Git branch is clean and up to date with main

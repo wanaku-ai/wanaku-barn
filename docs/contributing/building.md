@@ -39,7 +39,7 @@ To build only the native CLI and its dependencies, run:
 mvn -DskipTests -Dnative -pl apps/wanaku-cli -am clean package
 ```
 
-To build all modules with native support (including the backend and its Admin UI), run:
+To build all modules, with the two CLI tools as native executables (the backend, with its Admin UI, and the operator are still built for the JVM), run:
 
 ```shell
 mvn -Pnative clean package
