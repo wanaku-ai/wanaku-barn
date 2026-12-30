@@ -27,15 +27,16 @@ prepare:  ## Print the GraalVM switch command
 	@echo sdk use java ${GRAAL_VERSION}
 
 cli-native:  ## Build only the native Wanaku CLI and its dependencies with GraalVM
-	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -DskipTests -Dnative -pl apps/wanaku-cli -am clean package
+	GRAALVM_HOME="$(or $(GRAALVM_HOME),$(JAVA_HOME))" $(MVN) -DskipTests -Dnative -pl apps/wanaku-cli -am clean package
 
 keycloak-admin-native:  ## Build only the native Keycloak admin CLI and its dependencies with GraalVM
-	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -DskipTests -Dnative -pl apps/wanaku-keycloak-admin -am clean package
+	GRAALVM_HOME="$(or $(GRAALVM_HOME),$(JAVA_HOME))" $(MVN) -DskipTests -Dnative -pl apps/wanaku-keycloak-admin -am clean package
 
-tools-native: cli-native keycloak-admin-native  ## Build all native CLI tools with GraalVM
+tools-native:  ## Build all native CLI tools with GraalVM
+	GRAALVM_HOME="$(or $(GRAALVM_HOME),$(JAVA_HOME))" $(MVN) -DskipTests -Dnative -pl apps/wanaku-cli,apps/wanaku-keycloak-admin -am clean package
 
 dist-native:  ## Build the native distribution for all modules with GraalVM
-	GRAALVM_HOME="$(JAVA_HOME)" $(MVN) -Pdist -Dnative clean package
+	GRAALVM_HOME="$(or $(GRAALVM_HOME),$(JAVA_HOME))" $(MVN) -Pdist -Dnative clean package
 
 install-cli:  ## Install the native CLI binary into ~/bin
 	mkdir -p $(HOME)/bin
