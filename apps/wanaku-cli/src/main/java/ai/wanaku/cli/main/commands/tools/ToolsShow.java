@@ -38,13 +38,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 public class ToolsShow extends BaseCommand {
 
     @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @CommandLine.Option(
             names = {"-N", "--namespace"},
             description =
                     "The namespace of the tool. If omitted, the server looks the tool up in its default namespace")
@@ -57,7 +50,8 @@ public class ToolsShow extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        toolsService = initAuthenticatedServiceIfNeeded(toolsService, ToolsService.class, host);
+        toolsService = initAuthenticatedServiceIfNeeded(
+                toolsService, ToolsService.class, apiHostOptions().host());
         try {
             WanakuResponse<ToolReference> response = toolsService.getByName(toolName, namespace);
             ToolReference tool = response.data();

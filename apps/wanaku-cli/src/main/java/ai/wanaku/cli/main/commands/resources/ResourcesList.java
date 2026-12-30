@@ -31,13 +31,6 @@ import static picocli.CommandLine.Option;
 public class ResourcesList extends BaseCommand {
 
     @Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @Option(
             names = {"-e", "--label-expression"},
             description = {
                 """
@@ -53,7 +46,8 @@ Note: If omitted, all resources are listed. Label matching is case-sensitive.
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        resourcesService = initAuthenticatedService(ResourcesService.class, host);
+        resourcesService = initAuthenticatedService(
+                ResourcesService.class, apiHostOptions().host());
         try {
             WanakuResponse<List<ResourceReference>> response = resourcesService.list(labelExpression);
             List<ResourceReference> list = response.data();

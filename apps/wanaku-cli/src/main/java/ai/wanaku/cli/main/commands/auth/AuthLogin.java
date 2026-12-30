@@ -108,7 +108,7 @@ public class AuthLogin extends BaseCommand {
             config.setUsername(authMode.credentials.username);
             config.setPassword(authMode.credentials.password);
             config.setTokenEndpoint(TokenEndpoint.forDiscovery(serverUrl, effectiveRealm));
-            ServiceAuthenticator serviceAuthenticator = new ServiceAuthenticator(config, insecure);
+            ServiceAuthenticator serviceAuthenticator = new ServiceAuthenticator(config, getInsecure());
 
             credentialStore.storeApiToken(serviceAuthenticator.currentValidAccessToken());
             credentialStore.storeRefreshToken(serviceAuthenticator.currentValidRefreshToken());

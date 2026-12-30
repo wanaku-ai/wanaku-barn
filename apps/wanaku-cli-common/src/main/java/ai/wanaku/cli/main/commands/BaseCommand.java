@@ -5,7 +5,9 @@ import java.net.http.HttpClient;
 import java.util.concurrent.Callable;
 import org.jline.terminal.Terminal;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
+import ai.wanaku.cli.main.support.ApiHostOptions;
 import ai.wanaku.cli.main.support.AuthenticationInterceptor;
+import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.HttpUtil;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import picocli.CommandLine;
@@ -30,6 +32,9 @@ public abstract class BaseCommand implements Callable<Integer> {
 
     public static final int EXIT_OK = 0;
     public static final int EXIT_ERROR = 1;
+
+    @CommandLine.Spec
+    protected CommandLine.Model.CommandSpec commandSpec;
 
     @CommandLine.Option(
             names = {"-h", "--help"},
@@ -69,7 +74,7 @@ public abstract class BaseCommand implements Callable<Integer> {
      * @return a configured HttpClient
      */
     protected HttpClient createHttpClient() {
-        return HttpUtil.newHttpClient(insecure);
+        return HttpUtil.newHttpClient(getInsecure());
     }
 
     /**
@@ -91,13 +96,63 @@ public abstract class BaseCommand implements Callable<Integer> {
     }
 
     protected String getAuthTokenOverride() {
-        return authOptions != null && authOptions.authTokenOverride != null
-                ? authOptions.authTokenOverride.trim()
-                : null;
+        BaseCommand baseCommand = currentBaseCommand();
+        AuthOptions options = baseCommand.authOptions;
+        return options != null && options.authTokenOverride != null ? options.authTokenOverride.trim() : null;
     }
 
     protected boolean isNoAuth() {
-        return authOptions != null && authOptions.noAuth;
+        BaseCommand baseCommand = currentBaseCommand();
+        AuthOptions options = baseCommand.authOptions;
+        return options != null && options.noAuth;
+    }
+
+    protected boolean getInsecure() {
+        return currentBaseCommand().insecure;
+    }
+
+    protected boolean getPlain() {
+        return currentBaseCommand().plain;
+    }
+
+    /**
+     * Returns the nearest BaseCommand ancestor that has the connection options configured,
+     * or this command when no ancestor configures them.
+     *
+     * @return the BaseCommand instance that owns the effective option values
+     */
+    private BaseCommand currentBaseCommand() {
+        if (commandSpec == null) {
+            return this;
+        }
+        BaseCommand fallback = null;
+        for (CommandLine.Model.CommandSpec current = commandSpec; current != null; current = current.parent()) {
+            if (current.userObject() instanceof BaseCommand baseCommand) {
+                if (isConnectionOptionsSet(baseCommand)) {
+                    return baseCommand;
+                }
+                if (fallback == null) {
+                    fallback = baseCommand;
+                }
+            }
+        }
+        return fallback != null ? fallback : this;
+    }
+
+    private boolean isConnectionOptionsSet(BaseCommand baseCommand) {
+        AuthOptions options = baseCommand.authOptions;
+        if (options != null && (options.authTokenOverride != null || options.noAuth)) {
+            return true;
+        }
+        return baseCommand.insecure || baseCommand.plain;
+    }
+
+    protected ApiHostOptions apiHostOptions() {
+        return ApiHostOptions.resolve(commandSpec);
+    }
+
+    protected BarnApiOptions barnOptions() {
+        return BarnApiOptions.resolve(commandSpec);
     }
 
     protected <T> T initAuthenticatedService(Class<T> clazz, String host) {
@@ -129,14 +184,14 @@ public abstract class BaseCommand implements Callable<Integer> {
             QuarkusRestClientBuilder builder =
                     QuarkusRestClientBuilder.newBuilder().baseUri(URI.create(host));
 
-            if (insecure) {
+            if (getInsecure()) {
                 builder.trustAll(true);
             }
 
             if (!noAuth) {
                 AuthenticationInterceptor authInterceptor = tokenOverride != null
                         ? newAuthenticationInterceptor(tokenOverride)
-                        : new AuthenticationInterceptor(insecure);
+                        : new AuthenticationInterceptor(getInsecure());
                 builder.register(authInterceptor);
             }
 
@@ -161,7 +216,7 @@ public abstract class BaseCommand implements Callable<Integer> {
     }
 
     private AuthenticationInterceptor newAuthenticationInterceptor(String tokenOverride) {
-        return new AuthenticationInterceptor(insecure) {
+        return new AuthenticationInterceptor(getInsecure()) {
             @Override
             public void filter(jakarta.ws.rs.client.ClientRequestContext requestContext) {
                 requestContext
@@ -173,10 +228,10 @@ public abstract class BaseCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        WanakuPrinter.setPlainMode(plain);
+        WanakuPrinter.setPlainMode(getPlain());
         try (Terminal terminal = WanakuPrinter.terminalInstance()) {
             WanakuPrinter printer = new WanakuPrinter(null, terminal);
-            if (insecure) {
+            if (getInsecure()) {
                 System.err.println(
                         "WARNING: TLS certificate verification is disabled. This is insecure and should only be used for development.");
             }

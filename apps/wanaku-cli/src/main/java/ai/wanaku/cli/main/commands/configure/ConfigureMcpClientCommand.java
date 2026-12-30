@@ -32,7 +32,7 @@ public abstract class ConfigureMcpClientCommand extends BaseCommand {
 
     @CommandLine.Option(
             names = {"--host"},
-            description = "Wanaku host name",
+            description = "Wanaku host name (default: ${DEFAULT-VALUE})",
             defaultValue = DEFAULT_HOST)
     protected String host = DEFAULT_HOST;
 

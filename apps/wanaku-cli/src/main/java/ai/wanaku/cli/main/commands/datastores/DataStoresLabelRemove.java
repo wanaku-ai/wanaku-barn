@@ -8,7 +8,6 @@ import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.IdSelector;
 import ai.wanaku.cli.main.support.LabelHelper;
 import ai.wanaku.cli.main.support.WanakuPrinter;
@@ -45,9 +44,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.handleNotFound;
 @CommandLine.Command(name = "remove", description = "Remove labels from data stores")
 public class DataStoresLabelRemove extends BaseCommand {
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @CommandLine.ArgGroup(exclusive = true, multiplicity = "1")
     IdSelector selector;
 
@@ -63,7 +59,8 @@ public class DataStoresLabelRemove extends BaseCommand {
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
         if (dataStoresService == null) {
-            dataStoresService = initAuthenticatedService(DataStoresService.class, barn.baseUri());
+            dataStoresService = initAuthenticatedService(
+                    DataStoresService.class, barnOptions().baseUri());
         }
 
         if (selector.labelExpression != null) {

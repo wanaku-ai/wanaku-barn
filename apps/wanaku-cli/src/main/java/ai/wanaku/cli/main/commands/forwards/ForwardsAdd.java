@@ -27,13 +27,6 @@ public class ForwardsAdd extends BaseCommand {
     public static final int EXIT_FORWARD_UNAVAILABLE = 3;
 
     @Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @Option(
             names = {"--name"},
             description = "The name of the service to forward",
             required = true,
@@ -52,7 +45,8 @@ public class ForwardsAdd extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ForwardsService forwardsService = initAuthenticatedService(ForwardsService.class, host);
+        ForwardsService forwardsService =
+                initAuthenticatedService(ForwardsService.class, apiHostOptions().host());
 
         ForwardReference reference = new ForwardReference();
         reference.setName(name);

@@ -19,18 +19,12 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "list", description = "List evaluator configuration revisions (newest first)")
 public class EvaluatorsRevisionsList extends BaseCommand {
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     EvaluatorsService evaluatorsService;
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        evaluatorsService = initAuthenticatedServiceIfNeeded(evaluatorsService, EvaluatorsService.class, host);
+        evaluatorsService = initAuthenticatedServiceIfNeeded(
+                evaluatorsService, EvaluatorsService.class, apiHostOptions().host());
 
         try {
             WanakuResponse<List<EvaluatorRevisionMetadata>> response = evaluatorsService.listRevisions();

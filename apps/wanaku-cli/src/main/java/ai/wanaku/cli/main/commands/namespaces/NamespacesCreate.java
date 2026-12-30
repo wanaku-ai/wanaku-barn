@@ -18,13 +18,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "create", description = "Create a namespace")
 public class NamespacesCreate extends BaseCommand {
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @CommandLine.Parameters(
             description = "The namespace name (DNS-label: lowercase alphanumeric and hyphens, 1-63 chars)",
             arity = "1")
@@ -40,7 +33,8 @@ public class NamespacesCreate extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        namespacesService = initAuthenticatedServiceIfNeeded(namespacesService, NamespacesService.class, host);
+        namespacesService = initAuthenticatedServiceIfNeeded(
+                namespacesService, NamespacesService.class, apiHostOptions().host());
 
         String validationError = NamespaceNameValidator.validate(name);
         if (validationError != null) {

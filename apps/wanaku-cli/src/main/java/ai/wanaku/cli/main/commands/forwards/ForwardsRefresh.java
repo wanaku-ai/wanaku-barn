@@ -14,13 +14,6 @@ import static picocli.CommandLine.Option;
 @Command(name = "refresh", description = "Refresh forward to re-discover tools and resources")
 public class ForwardsRefresh extends BaseCommand {
     @Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @Option(
             names = {"--name"},
             description = "The name of the forward to refresh",
             required = true,
@@ -29,7 +22,8 @@ public class ForwardsRefresh extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ForwardsService forwardsService = initAuthenticatedService(ForwardsService.class, host);
+        ForwardsService forwardsService =
+                initAuthenticatedService(ForwardsService.class, apiHostOptions().host());
 
         try {
             forwardsService.refreshForward(name);

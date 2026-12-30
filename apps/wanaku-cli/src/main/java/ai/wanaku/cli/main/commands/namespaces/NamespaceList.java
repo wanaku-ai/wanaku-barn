@@ -20,15 +20,9 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "list", description = "List namespaces")
 public class NamespaceList extends BaseCommand {
     @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @CommandLine.Option(
             names = {"--mcp-url"},
-            description = "The base URL of the Wanaku Server MCP listener, used to build the namespace addresses",
+            description = "The base URL of the Wanaku Server MCP listener, used to build the namespace addresses"
+                    + " (default: ${DEFAULT-VALUE})",
             defaultValue = "http://localhost:8081",
             arity = "0..1")
     protected String mcpUrl;
@@ -80,7 +74,8 @@ Note: If omitted, all namespaces are listed. Label matching is case-sensitive.
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        namespacesService = initAuthenticatedServiceIfNeeded(namespacesService, NamespacesService.class, host);
+        namespacesService = initAuthenticatedServiceIfNeeded(
+                namespacesService, NamespacesService.class, apiHostOptions().host());
 
         try {
             WanakuResponse<List<Namespace>> response = namespacesService.list(labelExpression);

@@ -13,13 +13,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.handleNotFound;
 @CommandLine.Command(name = "delete", description = "Delete a namespace by name")
 public class NamespacesDelete extends BaseCommand {
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @CommandLine.Parameters(description = "The name of the namespace to delete", arity = "1")
     String name;
 
@@ -27,7 +20,8 @@ public class NamespacesDelete extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        namespacesService = initAuthenticatedServiceIfNeeded(namespacesService, NamespacesService.class, host);
+        namespacesService = initAuthenticatedServiceIfNeeded(
+                namespacesService, NamespacesService.class, apiHostOptions().host());
 
         try {
             namespacesService.delete(name);

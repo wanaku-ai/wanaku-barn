@@ -25,14 +25,8 @@ public class NamespacesCleanup extends BaseCommand {
     private static final long SECONDS_PER_DAY = 86400;
 
     @Option(
-            names = {"--host"},
-            description = "The API host URL (default: http://localhost:8080)",
-            defaultValue = "http://localhost:8080")
-    String host;
-
-    @Option(
             names = {"--max-age-days"},
-            description = "Maximum age in days for pre-allocated namespaces (default: 7)",
+            description = "Maximum age in days for pre-allocated namespaces (default: ${DEFAULT-VALUE})",
             defaultValue = "7")
     int maxAgeDays;
 
@@ -55,7 +49,8 @@ public class NamespacesCleanup extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        namespacesService = initAuthenticatedServiceIfNeeded(namespacesService, NamespacesService.class, host);
+        namespacesService = initAuthenticatedServiceIfNeeded(
+                namespacesService, NamespacesService.class, apiHostOptions().host());
 
         long maxAgeSeconds = maxAgeDays * SECONDS_PER_DAY;
         boolean unassignedOnly = !includeAssigned;

@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import ai.wanaku.core.services.api.ServiceTemplateService;
@@ -17,9 +16,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "removed", description = "List removed service catalogs or templates that can be restored")
 public class ServiceRemoved extends BaseCommand {
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @CommandLine.Option(
             names = {"--template"},
             description = "List removed service templates instead of catalogs")
@@ -29,10 +25,12 @@ public class ServiceRemoved extends BaseCommand {
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
         try {
             List<Map<String, Object>> removed = template
-                    ? initAuthenticatedService(ServiceTemplateService.class, barn.baseUri())
+                    ? initAuthenticatedService(
+                                    ServiceTemplateService.class, barnOptions().baseUri())
                             .removed()
                             .data()
-                    : initAuthenticatedService(ServiceCatalogService.class, barn.baseUri())
+                    : initAuthenticatedService(
+                                    ServiceCatalogService.class, barnOptions().baseUri())
                             .removed()
                             .data();
             if (removed == null || removed.isEmpty()) {

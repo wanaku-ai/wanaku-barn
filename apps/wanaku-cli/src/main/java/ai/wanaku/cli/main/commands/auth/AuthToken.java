@@ -174,7 +174,7 @@ public class AuthToken extends BaseCommand {
         String clientSecret = credentialStore.getClientSecret();
 
         try {
-            TokenRefresher refresher = tokenRefresher != null ? tokenRefresher : new TokenRefresher(insecure);
+            TokenRefresher refresher = tokenRefresher != null ? tokenRefresher : new TokenRefresher(getInsecure());
             RefreshResult result = refresher.refresh(refreshToken, authServerUrl, clientId, clientSecret, realm);
 
             credentialStore.storeApiToken(result.getAccessToken());

@@ -8,7 +8,6 @@ import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.ServiceTemplateSummary;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceTemplateService;
 import picocli.CommandLine;
@@ -21,9 +20,6 @@ public class ServiceTemplateList extends BaseCommand {
     private static final String COLUMN_NAME = "name";
     private static final String COLUMN_DESCRIPTION = "description";
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @CommandLine.Option(
             names = {"--search"},
             description = "Optional search term to filter templates",
@@ -32,7 +28,8 @@ public class ServiceTemplateList extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ServiceTemplateService service = initAuthenticatedService(ServiceTemplateService.class, barn.baseUri());
+        ServiceTemplateService service = initAuthenticatedService(
+                ServiceTemplateService.class, barnOptions().baseUri());
 
         try {
             WanakuResponse<List<ServiceTemplateSummary>> response = service.list(search);

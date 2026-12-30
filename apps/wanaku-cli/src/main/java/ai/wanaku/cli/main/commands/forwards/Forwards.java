@@ -2,9 +2,11 @@ package ai.wanaku.cli.main.commands.forwards;
 
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
+import ai.wanaku.cli.main.support.ApiHostOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 
 import static picocli.CommandLine.Command;
+import static picocli.CommandLine.Mixin;
 import static picocli.CommandLine.usage;
 
 /**
@@ -26,7 +28,16 @@ import static picocli.CommandLine.usage;
         name = "forwards",
         description = "Manage forwards",
         subcommands = {ForwardsAdd.class, ForwardsRemove.class, ForwardsList.class, ForwardsRefresh.class})
-public class Forwards extends BaseCommand {
+public class Forwards extends BaseCommand implements ApiHostOptions.Provider {
+
+    @Mixin
+    private ApiHostOptions apiOptions = new ApiHostOptions();
+
+    @Override
+    public ApiHostOptions apiOptions() {
+        return apiOptions;
+    }
+
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) {
         usage(this, System.out);

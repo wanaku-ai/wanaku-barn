@@ -15,7 +15,6 @@ import ai.wanaku.core.services.api.ResourcesService;
 
 import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandler;
 import static picocli.CommandLine.Command;
-import static picocli.CommandLine.Option;
 import static picocli.CommandLine.Parameters;
 
 /**
@@ -35,13 +34,6 @@ import static picocli.CommandLine.Parameters;
 @Command(name = "show", description = "Show detailed information about a specific resource")
 public class ResourcesShow extends BaseCommand {
 
-    @Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @Parameters(description = "The name of the resource to show", arity = "1")
     private String resourceName;
 
@@ -49,7 +41,8 @@ public class ResourcesShow extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        resourcesService = initAuthenticatedService(ResourcesService.class, host);
+        resourcesService = initAuthenticatedService(
+                ResourcesService.class, apiHostOptions().host());
         try {
             WanakuResponse<ResourceReference> response = resourcesService.getByName(resourceName);
             ResourceReference resource = response.data();

@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.BackupService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -17,9 +16,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 
 @CommandLine.Command(name = "export", description = "Export the Barn data to a JSON file")
 public class BackupExport extends BaseCommand {
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--output"},
@@ -36,7 +32,8 @@ public class BackupExport extends BaseCommand {
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
         String response;
         try {
-            response = initAuthenticatedService(BackupService.class, barn.baseUri())
+            response = initAuthenticatedService(
+                            BackupService.class, barnOptions().baseUri())
                     .export(!noAudit);
         } catch (WebApplicationException ex) {
             commonResponseErrorHandler(ex.getResponse());

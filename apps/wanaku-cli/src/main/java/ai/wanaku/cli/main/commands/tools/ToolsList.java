@@ -32,13 +32,6 @@ public class ToolsList extends BaseCommand {
     private static final Logger LOG = Logger.getLogger(ToolsList.class);
 
     @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
-    @CommandLine.Option(
             names = {"-e", "--label-expression"},
             description = {
                 """
@@ -54,7 +47,8 @@ Note: If omitted, all tools are listed. Label matching is case-sensitive.
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        toolsService = initAuthenticatedService(ToolsService.class, host);
+        toolsService =
+                initAuthenticatedService(ToolsService.class, apiHostOptions().host());
         try {
             WanakuResponse<List<ToolReference>> response = toolsService.list(labelExpression);
             List<ToolReference> list = response.data();

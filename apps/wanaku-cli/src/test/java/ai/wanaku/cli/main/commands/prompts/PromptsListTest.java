@@ -30,7 +30,6 @@ class PromptsListTest {
     void setUp() {
         command = new PromptsList();
         command.promptsService = promptsService;
-        command.host = "http://localhost:8080";
     }
 
     @Test

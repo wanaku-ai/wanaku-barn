@@ -9,7 +9,6 @@ import org.jline.terminal.Terminal;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.DataStoreRecord;
 import ai.wanaku.core.services.api.DataStoresService;
@@ -31,9 +30,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "list", description = "List data store entries")
 public class DataStoresList extends BaseCommand {
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @CommandLine.Option(
             names = {"-e", "--label-expression"},
             description = {
@@ -50,7 +46,8 @@ Note: If omitted, all data stores are listed. Label matching is case-sensitive.
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        dataStoresService = initAuthenticatedService(DataStoresService.class, barn.baseUri());
+        dataStoresService =
+                initAuthenticatedService(DataStoresService.class, barnOptions().baseUri());
 
         try {
             WanakuResponse<List<DataStoreRecord>> response = dataStoresService.list(labelExpression);

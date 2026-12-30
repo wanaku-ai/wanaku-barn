@@ -6,7 +6,6 @@ import jakarta.ws.rs.core.Response;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.DeploymentInstructions;
 import ai.wanaku.core.services.api.ServiceCatalogService;
@@ -30,12 +29,10 @@ public class ServiceInstructions extends BaseCommand {
             required = true)
     private String model;
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ServiceCatalogService service = initAuthenticatedService(ServiceCatalogService.class, barn.baseUri());
+        ServiceCatalogService service = initAuthenticatedService(
+                ServiceCatalogService.class, barnOptions().baseUri());
 
         try {
             WanakuResponse<DeploymentInstructions> response = service.getDeploymentInstructions(name, model);
