@@ -102,6 +102,30 @@ class BaseCommandTest {
         assertTrue(((BaseCommand) leaf.getCommand()).getInsecure());
     }
 
+    @Test
+    void tokenAndPlainSplitAcrossGroupAndLeafAreBothVisible() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--token", "secret", "leaf", "--plain");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        BaseCommand leafCommand = (BaseCommand) leaf.getCommand();
+        assertEquals("secret", leafCommand.getAuthTokenOverride());
+        assertTrue(leafCommand.getPlain());
+    }
+
+    @Test
+    void insecureAndNoAuthSplitAcrossGroupAndLeafAreBothVisible() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--insecure", "leaf", "--no-auth");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        BaseCommand leafCommand = (BaseCommand) leaf.getCommand();
+        assertTrue(leafCommand.getInsecure());
+        assertTrue(leafCommand.isNoAuth());
+    }
+
     @CommandLine.Command(name = "root", subcommands = LeafCommand.class)
     static class RootCommand extends BaseCommand {
         @Override

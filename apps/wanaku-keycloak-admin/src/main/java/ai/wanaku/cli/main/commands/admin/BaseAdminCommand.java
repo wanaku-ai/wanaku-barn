@@ -84,7 +84,7 @@ public abstract class BaseAdminCommand extends BaseCommand {
         }
 
         String token = obtainAdminToken();
-        return KeycloakAdminClient.create(keycloakUrl, token, insecure);
+        return KeycloakAdminClient.create(keycloakUrl, token, getInsecure());
     }
 
     private String obtainAdminToken() {

@@ -3,6 +3,7 @@ package ai.wanaku.cli.main.commands;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.util.concurrent.Callable;
+import java.util.function.Predicate;
 import org.jline.terminal.Terminal;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import ai.wanaku.cli.main.support.ApiHostOptions;
@@ -96,55 +97,42 @@ public abstract class BaseCommand implements Callable<Integer> {
     }
 
     protected String getAuthTokenOverride() {
-        BaseCommand baseCommand = currentBaseCommand();
+        BaseCommand baseCommand = nearest(c -> c.authOptions != null);
         AuthOptions options = baseCommand.authOptions;
         return options != null && options.authTokenOverride != null ? options.authTokenOverride.trim() : null;
     }
 
     protected boolean isNoAuth() {
-        BaseCommand baseCommand = currentBaseCommand();
+        BaseCommand baseCommand = nearest(c -> c.authOptions != null);
         AuthOptions options = baseCommand.authOptions;
         return options != null && options.noAuth;
     }
 
     protected boolean getInsecure() {
-        return currentBaseCommand().insecure;
+        return nearest(c -> c.insecure).insecure;
     }
 
     protected boolean getPlain() {
-        return currentBaseCommand().plain;
+        return nearest(c -> c.plain).plain;
     }
 
     /**
-     * Returns the nearest BaseCommand ancestor that has the connection options configured,
-     * or this command when no ancestor configures them.
+     * Returns the nearest BaseCommand ancestor for which the given test holds,
+     * or this command when none matches.
      *
-     * @return the BaseCommand instance that owns the effective option values
+     * @param isSet a test selecting the command that owns the option value
+     * @return the matching command, or this command
      */
-    private BaseCommand currentBaseCommand() {
+    private BaseCommand nearest(Predicate<BaseCommand> isSet) {
         if (commandSpec == null) {
             return this;
         }
-        BaseCommand fallback = null;
         for (CommandLine.Model.CommandSpec current = commandSpec; current != null; current = current.parent()) {
-            if (current.userObject() instanceof BaseCommand baseCommand) {
-                if (isConnectionOptionsSet(baseCommand)) {
-                    return baseCommand;
-                }
-                if (fallback == null) {
-                    fallback = baseCommand;
-                }
+            if (current.userObject() instanceof BaseCommand command && isSet.test(command)) {
+                return command;
             }
         }
-        return fallback != null ? fallback : this;
-    }
-
-    private boolean isConnectionOptionsSet(BaseCommand baseCommand) {
-        AuthOptions options = baseCommand.authOptions;
-        if (options != null && (options.authTokenOverride != null || options.noAuth)) {
-            return true;
-        }
-        return baseCommand.insecure || baseCommand.plain;
+        return this;
     }
 
     protected ApiHostOptions apiHostOptions() {

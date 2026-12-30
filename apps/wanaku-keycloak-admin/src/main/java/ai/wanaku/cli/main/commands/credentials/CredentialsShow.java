@@ -39,7 +39,7 @@ public class CredentialsShow extends BaseAdminCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) {
-        boolean secretOutput = plain && showSecret;
+        boolean secretOutput = getPlain() && showSecret;
         try {
             KeycloakAdminClient client = createAdminClient();
             List<Map<String, Object>> clients = client.listClients(realm);
