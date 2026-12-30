@@ -9,8 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
 import ai.wanaku.cli.main.support.WanakuPrinter;
@@ -71,16 +74,25 @@ public class SkillInstall extends BaseCommand {
                 throw new IOException("No bundled skills found");
             }
             // Check every skill before copying so an existing target cannot cause a partial install.
+            Set<Path> existing = new LinkedHashSet<>();
             for (String resource : resources) {
                 Path skillDirectory = target.resolve(Path.of(resource).getName(0));
                 if (Files.exists(skillDirectory, LinkOption.NOFOLLOW_LINKS)) {
-                    printer.printErrorMessage(String.format(
-                            "Directory '%s' already exists; choose another --to destination", skillDirectory));
-                    return EXIT_ERROR;
+                    existing.add(skillDirectory);
                 }
                 try (InputStream ignored = openResource(loader, "skills/" + resource)) {
                     // Verify that the indexed resources are bundled before creating any files.
                 }
+            }
+            if (!existing.isEmpty()) {
+                // Report every directory: removing only the first would make the next attempt fail on the second.
+                String directories =
+                        existing.stream().map(path -> "'" + path + "'").collect(Collectors.joining(", "));
+                printer.printErrorMessage(String.format(
+                        "Skills already installed in: %s. Remove each listed directory to install the skills again, "
+                                + "or use --to with another directory to install them somewhere else.",
+                        directories));
+                return EXIT_ERROR;
             }
             for (String resource : resources) {
                 Path file = target.resolve(resource);

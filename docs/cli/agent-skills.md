@@ -47,6 +47,8 @@ wanaku skill install --to /path/to/skills     # overrides --codex and --claude
 
 Without `--to`, specify exactly one agent flag. Existing skill directories are not
 overwritten; installation fails before copying if any bundled skill already exists.
+To install the skills again, for example after upgrading the CLI, first remove the directories
+that the error message lists.
 Other skills in the destination are preserved.
 
 ### Documentation links in installed skills

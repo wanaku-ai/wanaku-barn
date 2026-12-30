@@ -158,8 +158,27 @@ class SkillInstallTest {
         assertFalse(Files.exists(tempDir.resolve("wanaku-mcp-basics")));
         assertFalse(Files.exists(tempDir.resolve("wanaku-operator")));
         verify(printer)
-                .printErrorMessage(argThat(
-                        message -> message.contains(existing.getParent().toString()) && message.contains("--to")));
+                .printErrorMessage("Skills already installed in: '" + existing.getParent()
+                        + "'. Remove each listed directory to install the skills again, "
+                        + "or use --to with another directory to install them somewhere else.");
+    }
+
+    @Test
+    void removingTheReportedDirectoriesAllowsReinstallingForAnAgent() throws Exception {
+        for (String agent : List.of("claude", "codex")) {
+            Path skills = tempDir.resolve("." + agent).resolve("skills");
+            assertEquals(0, install("--" + agent));
+            assertEquals(1, install("--" + agent));
+            verify(printer)
+                    .printErrorMessage(argThat(message -> message.contains("Remove each listed directory")
+                            && SKILLS.stream().allMatch(skill -> message.contains("'" + skills.resolve(skill) + "'"))));
+            for (String skill : SKILLS) {
+                Files.delete(skills.resolve(skill).resolve("SKILL.md"));
+                Files.delete(skills.resolve(skill));
+            }
+            assertEquals(0, install("--" + agent));
+            assertInstalled(skills);
+        }
     }
 
     @Test
