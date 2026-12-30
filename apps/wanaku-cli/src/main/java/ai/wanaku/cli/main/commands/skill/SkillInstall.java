@@ -5,10 +5,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -41,6 +45,10 @@ public class SkillInstall extends BaseCommand {
 
     @CommandLine.Option(names = "--to", description = "Install to this directory (overrides agent flags)")
     private Path destination;
+
+    // Files and directories created by this run, newest first. Guarded by this, as is rolledBack.
+    private final Deque<Path> created = new ArrayDeque<>();
+    private boolean rolledBack;
 
     /**
      * Copies the bundled skills to the selected destination without overwriting existing skills.
@@ -94,26 +102,89 @@ public class SkillInstall extends BaseCommand {
                         directories));
                 return EXIT_ERROR;
             }
+            // Ctrl+C runs the shutdown hooks; after a completed install there is nothing to roll back.
+            Runtime.getRuntime().addShutdownHook(new Thread(this::rollback));
             for (String resource : resources) {
-                Path file = target.resolve(resource);
-                Files.createDirectories(file.getParent());
+                byte[] content;
                 try (InputStream input = openResource(loader, "skills/" + resource)) {
-                    if (resource.endsWith(".md")) {
-                        String content = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-                        Files.writeString(file, render(content, version), StandardOpenOption.CREATE_NEW);
-                    } else {
-                        Files.copy(input, file);
-                    }
+                    content = input.readAllBytes();
                 }
+                if (resource.endsWith(".md")) {
+                    content = render(new String(content, StandardCharsets.UTF_8), version)
+                            .getBytes(StandardCharsets.UTF_8);
+                }
+                createFile(target.resolve(resource), content);
             }
+            complete();
             printer.printSuccessMessage(String.format("Skills installed to '%s'", target));
             return EXIT_OK;
         } catch (IOException e) {
             printer.printErrorMessage(
                     "Failed to install skills: " + e.getMessage()
                             + ". Check the destination path and permissions; if bundled resources are missing, reinstall the CLI.");
+            for (Path path : rollback()) {
+                printer.printErrorMessage(
+                        String.format("Could not remove '%s'; delete it before running the command again", path));
+            }
             return EXIT_ERROR;
         }
+    }
+
+    private synchronized void createFile(Path file, byte[] content) throws IOException {
+        checkNotRolledBack();
+        createDirectories(file.getParent());
+        // Record the file before writing, so that a partial write is rolled back too.
+        Files.createFile(file);
+        created.push(file);
+        Files.write(file, content);
+    }
+
+    // Unlike Files.createDirectories, records which directories did not exist before.
+    private void createDirectories(Path directory) throws IOException {
+        if (directory == null || Files.isDirectory(directory)) {
+            return;
+        }
+        createDirectories(directory.getParent());
+        try {
+            Files.createDirectory(directory);
+            created.push(directory);
+        } catch (FileAlreadyExistsException e) {
+            if (!Files.isDirectory(directory)) {
+                throw e;
+            }
+        }
+    }
+
+    private synchronized void complete() throws IOException {
+        checkNotRolledBack();
+        created.clear();
+    }
+
+    private void checkNotRolledBack() throws IOException {
+        if (rolledBack) {
+            throw new IOException("Installation interrupted");
+        }
+    }
+
+    /**
+     * Removes what this run created and stops it from creating more. Does nothing after a completed install.
+     *
+     * @return the paths that could not be removed
+     */
+    synchronized List<Path> rollback() {
+        rolledBack = true;
+        List<Path> remaining = new ArrayList<>();
+        while (!created.isEmpty()) {
+            Path path = created.pop();
+            try {
+                Files.deleteIfExists(path);
+            } catch (DirectoryNotEmptyException ignored) {
+                // Holds a file that is not ours, or one that is already reported.
+            } catch (IOException e) {
+                remaining.add(path);
+            }
+        }
+        return remaining;
     }
 
     /**

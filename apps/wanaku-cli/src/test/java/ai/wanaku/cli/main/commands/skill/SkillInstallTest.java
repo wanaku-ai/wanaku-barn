@@ -1,5 +1,6 @@
 package ai.wanaku.cli.main.commands.skill;
 
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLClassLoader;
@@ -7,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.regex.Pattern;
@@ -285,8 +287,93 @@ class SkillInstallTest {
         assertFalse(Files.exists(tempDir.resolve(".claude")));
     }
 
-    private int install(String... args) {
+    @Test
+    void failedCopyRemovesCreatedDirectoriesAndAllowsRetry() throws Exception {
+        try (URLClassLoader loader = loaderRunningOnLastCopy(() -> {
+            assertTrue(Files.exists(tempDir.resolve(".codex/skills/wanaku-operator/SKILL.md")));
+            throw new IOException("disk full");
+        })) {
+            Thread.currentThread().setContextClassLoader(loader);
+            assertEquals(1, install("--codex"));
+        }
+        assertFalse(Files.exists(tempDir.resolve(".codex")));
+        verify(printer).printErrorMessage(argThat(message -> message.contains("disk full")));
+
+        Thread.currentThread().setContextClassLoader(originalLoader);
+        assertEquals(0, install("--codex"));
+        assertInstalled(tempDir.resolve(".codex/skills"));
+    }
+
+    @Test
+    void failedCopyPreservesExistingDestination() throws Exception {
+        Path custom = Files.createDirectory(tempDir.resolve("custom"));
+        Path unrelated = Files.createDirectory(custom.resolve("other")).resolve("SKILL.md");
+        Files.writeString(unrelated, "other skill");
+        try (URLClassLoader loader = loaderRunningOnLastCopy(() -> {
+            throw new IOException("disk full");
+        })) {
+            Thread.currentThread().setContextClassLoader(loader);
+            assertEquals(1, install("--to", custom.toString()));
+        }
+        assertEquals("other skill", Files.readString(unrelated));
+        try (var entries = Files.list(custom)) {
+            assertEquals(List.of(unrelated.getParent()), entries.toList());
+        }
+    }
+
+    @Test
+    void interruptedCopyRemovesCreatedDirectoriesAndStops() throws Exception {
         SkillInstall command = new SkillInstall();
+        // The shutdown hook calls rollback() while the copy is still running.
+        try (URLClassLoader loader = loaderRunningOnLastCopy(command::rollback)) {
+            Thread.currentThread().setContextClassLoader(loader);
+            assertEquals(1, install(command, "--codex"));
+        }
+        assertFalse(Files.exists(tempDir.resolve(".codex")));
+    }
+
+    @Test
+    void rollbackAfterCompletedInstallKeepsSkills() throws Exception {
+        SkillInstall command = new SkillInstall();
+        assertEquals(0, install(command, "--codex"));
+        assertEquals(List.of(), command.rollback());
+        assertInstalled(tempDir.resolve(".codex/skills"));
+    }
+
+    /** Runs the action when the last skill is opened for the copy, after the check that opens it first. */
+    private URLClassLoader loaderRunningOnLastCopy(Callable<?> action) {
+        String last = "skills/" + SKILLS.get(SKILLS.size() - 1) + "/SKILL.md";
+        return new URLClassLoader(new java.net.URL[0], null) {
+            private int opened;
+
+            @Override
+            public InputStream getResourceAsStream(String name) {
+                InputStream input = originalLoader.getResourceAsStream(name);
+                if (!name.equals(last) || ++opened < 2) {
+                    return input;
+                }
+                return new FilterInputStream(input) {
+                    @Override
+                    public byte[] readAllBytes() throws IOException {
+                        try {
+                            action.call();
+                        } catch (IOException e) {
+                            throw e;
+                        } catch (Exception e) {
+                            throw new IllegalStateException(e);
+                        }
+                        return super.readAllBytes();
+                    }
+                };
+            }
+        };
+    }
+
+    private int install(String... args) {
+        return install(new SkillInstall(), args);
+    }
+
+    private int install(SkillInstall command, String... args) {
         command.version = version;
         new CommandLine(command).parseArgs(args);
         return command.doCall(terminal, printer);
