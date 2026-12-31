@@ -1,7 +1,7 @@
 {
   "id": "wanaku-barn",
   "name": "Wanaku Barn",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "entrypoint": "plugin.js",
   "styles": ["plugin.css"],
   "requires": {
