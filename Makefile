@@ -67,7 +67,7 @@ dev-plugins-barn:  ## Build the Wanaku Barn UI plugin, install it, and replace p
 	cd apps/ui/admin && yarn build:plugin
 	$(MAKE) install-plugin ID=wanaku-barn SRC=apps/ui/admin/plugin-dist
 	mkdir -p $(WANAKU_SERVER_CONFIG_DIR)
-	@test -f $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json && cp $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json.bak || true
+	@cfg=$(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json; if test -f "$$cfg" && ! test -e "$$cfg.bak"; then cp "$$cfg" "$$cfg.bak"; fi
 	printf '{\n  "wanaku-barn": {\n    "wanaku-barn-api": {\n      "target": "%s"\n    }\n  }\n}\n' '$(WANAKU_BARN_DEV_URL)' > $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json
 
 dev-plugins-debugger:  ## Build the Deployment Debugger plugin and install it into WANAKU_SERVER_PLUGINS_DIR
