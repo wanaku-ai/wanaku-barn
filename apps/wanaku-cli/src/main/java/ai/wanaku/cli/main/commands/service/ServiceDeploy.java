@@ -14,7 +14,6 @@ import java.util.zip.ZipOutputStream;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import ai.wanaku.core.services.api.ServiceTemplateService;
@@ -31,9 +30,6 @@ public class ServiceDeploy extends BaseCommand {
             defaultValue = ".",
             arity = "0..1")
     private String path;
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--template"},
@@ -112,11 +108,13 @@ public class ServiceDeploy extends BaseCommand {
 
         try {
             if (template) {
-                ServiceTemplateService service = initAuthenticatedService(ServiceTemplateService.class, barn.baseUri());
+                ServiceTemplateService service = initAuthenticatedService(
+                        ServiceTemplateService.class, barnOptions().baseUri());
                 service.deploy(dataStore);
                 printer.printSuccessMessage(String.format("Service template '%s' deployed successfully", catalogName));
             } else {
-                ServiceCatalogService service = initAuthenticatedService(ServiceCatalogService.class, barn.baseUri());
+                ServiceCatalogService service = initAuthenticatedService(
+                        ServiceCatalogService.class, barnOptions().baseUri());
                 service.deploy(dataStore);
                 printer.printSuccessMessage(String.format("Service catalog '%s' deployed successfully", catalogName));
             }

@@ -8,7 +8,6 @@ import java.util.Map;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import picocli.CommandLine;
@@ -21,9 +20,6 @@ public class ServiceCatalogList extends BaseCommand {
     private static final String COLUMN_NAME = "name";
     private static final String COLUMN_DESCRIPTION = "description";
 
-    @CommandLine.Mixin
-    BarnApiOptions barn;
-
     @CommandLine.Option(
             names = {"--search"},
             description = "Optional search term to filter catalogs",
@@ -32,7 +28,8 @@ public class ServiceCatalogList extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ServiceCatalogService service = initAuthenticatedService(ServiceCatalogService.class, barn.baseUri());
+        ServiceCatalogService service = initAuthenticatedService(
+                ServiceCatalogService.class, barnOptions().baseUri());
 
         try {
             WanakuResponse<List<Map<String, Object>>> response = service.list(search);

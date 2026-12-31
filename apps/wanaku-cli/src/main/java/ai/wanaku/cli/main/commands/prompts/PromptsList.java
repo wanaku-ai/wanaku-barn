@@ -19,18 +19,12 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 public class PromptsList extends BaseCommand {
     private static final Logger LOG = Logger.getLogger(PromptsList.class);
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     PromptsService promptsService;
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        promptsService = initAuthenticatedServiceIfNeeded(promptsService, PromptsService.class, host);
+        promptsService = initAuthenticatedServiceIfNeeded(
+                promptsService, PromptsService.class, apiHostOptions().host());
         try {
             WanakuResponse<List<PromptReference>> response = promptsService.list();
             List<PromptReference> list = response.data();

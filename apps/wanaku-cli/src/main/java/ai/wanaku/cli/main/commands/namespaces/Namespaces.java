@@ -2,6 +2,7 @@ package ai.wanaku.cli.main.commands.namespaces;
 
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
+import ai.wanaku.cli.main.support.ApiHostOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import picocli.CommandLine;
 
@@ -32,7 +33,15 @@ import static picocli.CommandLine.usage;
             NamespacesDelete.class,
             NamespacesCleanup.class
         })
-public class Namespaces extends BaseCommand {
+public class Namespaces extends BaseCommand implements ApiHostOptions.Provider {
+
+    @CommandLine.Mixin
+    private ApiHostOptions apiOptions = new ApiHostOptions();
+
+    @Override
+    public ApiHostOptions apiOptions() {
+        return apiOptions;
+    }
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) {

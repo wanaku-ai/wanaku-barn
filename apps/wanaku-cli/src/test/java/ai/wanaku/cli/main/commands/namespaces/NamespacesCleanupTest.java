@@ -32,7 +32,6 @@ public class NamespacesCleanupTest {
     void setUp() {
         command = new NamespacesCleanup();
         command.namespacesService = namespacesService;
-        command.host = "http://localhost:8080";
     }
 
     @Test

@@ -37,13 +37,6 @@ public class EvaluatorsUpdate extends BaseCommand {
     // SnakeYAML rejects tab indentation, so JSON files are read with a plain JSON mapper
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @CommandLine.Parameters(
             description =
                     "YAML or JSON file with the evaluator definitions (a list, or an object with an 'evaluators' key)",
@@ -67,7 +60,8 @@ public class EvaluatorsUpdate extends BaseCommand {
             return EXIT_ERROR;
         }
 
-        evaluatorsService = initAuthenticatedServiceIfNeeded(evaluatorsService, EvaluatorsService.class, host);
+        evaluatorsService = initAuthenticatedServiceIfNeeded(
+                evaluatorsService, EvaluatorsService.class, apiHostOptions().host());
 
         try {
             WanakuResponse<EvaluatorRevision> response =

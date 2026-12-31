@@ -21,13 +21,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
         description = "Activate the configuration of a prior evaluator revision (rollback)")
 public class EvaluatorsRevisionsActivate extends BaseCommand {
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @CommandLine.Parameters(description = "The ID of the revision to activate", arity = "1")
     long id;
 
@@ -40,7 +33,8 @@ public class EvaluatorsRevisionsActivate extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        evaluatorsService = initAuthenticatedServiceIfNeeded(evaluatorsService, EvaluatorsService.class, host);
+        evaluatorsService = initAuthenticatedServiceIfNeeded(
+                evaluatorsService, EvaluatorsService.class, apiHostOptions().host());
 
         Map<String, Long> request = expectedRevision == null ? Map.of() : Map.of("expected_revision", expectedRevision);
 

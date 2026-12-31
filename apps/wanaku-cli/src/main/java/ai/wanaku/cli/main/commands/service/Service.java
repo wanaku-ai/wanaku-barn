@@ -2,6 +2,8 @@ package ai.wanaku.cli.main.commands.service;
 
 import org.jline.terminal.Terminal;
 import ai.wanaku.cli.main.commands.BaseCommand;
+import ai.wanaku.cli.main.support.ApiHostOptions;
+import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import picocli.CommandLine;
 
@@ -21,7 +23,16 @@ import picocli.CommandLine;
             ServiceRemoved.class,
             ServiceRestore.class
         })
-public class Service extends BaseCommand {
+public class Service extends BaseCommand implements ApiHostOptions.Provider {
+
+    @CommandLine.Mixin
+    private BarnApiOptions apiOptions = new BarnApiOptions();
+
+    @Override
+    public BarnApiOptions apiOptions() {
+        return apiOptions;
+    }
+
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) {
         CommandLine.usage(this, System.out);

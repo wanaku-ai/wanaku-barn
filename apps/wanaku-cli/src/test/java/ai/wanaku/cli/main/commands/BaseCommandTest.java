@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BaseCommandTest {
 
@@ -69,5 +70,75 @@ class BaseCommandTest {
                 SSLContext.getDefault(),
                 client.sslContext(),
                 "Expected the JVM default SSLContext when --insecure is not set");
+    }
+
+    @Test
+    void noAuthGivenBeforeSubcommandIsVisibleToLeaf() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--no-auth", "leaf");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        assertTrue(((BaseCommand) leaf.getCommand()).isNoAuth());
+    }
+
+    @Test
+    void tokenGivenBeforeSubcommandIsVisibleToLeaf() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--token", " secret ", "leaf");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        assertEquals("secret", ((BaseCommand) leaf.getCommand()).getAuthTokenOverride());
+    }
+
+    @Test
+    void insecureGivenBeforeSubcommandIsVisibleToLeaf() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--insecure", "leaf");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        assertTrue(((BaseCommand) leaf.getCommand()).getInsecure());
+    }
+
+    @Test
+    void tokenAndPlainSplitAcrossGroupAndLeafAreBothVisible() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--token", "secret", "leaf", "--plain");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        BaseCommand leafCommand = (BaseCommand) leaf.getCommand();
+        assertEquals("secret", leafCommand.getAuthTokenOverride());
+        assertTrue(leafCommand.getPlain());
+    }
+
+    @Test
+    void insecureAndNoAuthSplitAcrossGroupAndLeafAreBothVisible() {
+        RootCommand root = new RootCommand();
+        CommandLine commandLine = new CommandLine(root);
+        commandLine.parseArgs("--insecure", "leaf", "--no-auth");
+        CommandLine leaf = commandLine.getSubcommands().get("leaf");
+
+        BaseCommand leafCommand = (BaseCommand) leaf.getCommand();
+        assertTrue(leafCommand.getInsecure());
+        assertTrue(leafCommand.isNoAuth());
+    }
+
+    @CommandLine.Command(name = "root", subcommands = LeafCommand.class)
+    static class RootCommand extends BaseCommand {
+        @Override
+        public Integer doCall(Terminal terminal, WanakuPrinter printer) {
+            return EXIT_OK;
+        }
+    }
+
+    @CommandLine.Command(name = "leaf")
+    static class LeafCommand extends BaseCommand {
+        @Override
+        public Integer doCall(Terminal terminal, WanakuPrinter printer) {
+            return EXIT_OK;
+        }
     }
 }

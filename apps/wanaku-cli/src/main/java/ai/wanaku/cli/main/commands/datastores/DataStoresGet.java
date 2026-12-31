@@ -13,7 +13,6 @@ import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.DataStoreRecord;
 import ai.wanaku.core.services.api.DataStoresService;
@@ -27,9 +26,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "get", description = "Get a data store entry and decode its content")
 public class DataStoresGet extends BaseCommand {
     private static final Logger LOG = Logger.getLogger(DataStoresGet.class);
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--id"},
@@ -65,7 +61,8 @@ public class DataStoresGet extends BaseCommand {
             printer.printWarningMessage("Both --id and --name provided, using --id");
         }
 
-        dataStoresService = initAuthenticatedService(DataStoresService.class, barn.baseUri());
+        dataStoresService =
+                initAuthenticatedService(DataStoresService.class, barnOptions().baseUri());
 
         try {
             DataStore dataStore = null;

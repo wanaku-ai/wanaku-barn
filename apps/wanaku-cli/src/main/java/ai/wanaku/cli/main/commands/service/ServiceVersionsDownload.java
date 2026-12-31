@@ -8,7 +8,6 @@ import java.util.Base64;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import ai.wanaku.core.services.api.ServiceTemplateService;
@@ -18,9 +17,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.handleNotFound;
 
 @CommandLine.Command(name = "download", description = "Download the package of one version as a ZIP file")
 public class ServiceVersionsDownload extends BaseCommand {
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--name"},
@@ -51,10 +47,12 @@ public class ServiceVersionsDownload extends BaseCommand {
         DataStore content;
         try {
             content = template
-                    ? initAuthenticatedService(ServiceTemplateService.class, barn.baseUri())
+                    ? initAuthenticatedService(
+                                    ServiceTemplateService.class, barnOptions().baseUri())
                             .downloadVersion(name, version)
                             .data()
-                    : initAuthenticatedService(ServiceCatalogService.class, barn.baseUri())
+                    : initAuthenticatedService(
+                                    ServiceCatalogService.class, barnOptions().baseUri())
                             .downloadVersion(name, version)
                             .data();
         } catch (WebApplicationException ex) {

@@ -10,7 +10,6 @@ import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.capabilities.sdk.api.types.WanakuResponse;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import ai.wanaku.core.services.api.ServiceTemplateService;
@@ -31,9 +30,6 @@ public class ServiceValidate extends BaseCommand {
             defaultValue = ".",
             arity = "0..1")
     private String path;
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--template"},
@@ -68,12 +64,16 @@ public class ServiceValidate extends BaseCommand {
         try {
             WanakuResponse<ValidationResult> response;
             if (template) {
-                templateService =
-                        initAuthenticatedServiceIfNeeded(templateService, ServiceTemplateService.class, barn.baseUri());
+                templateService = initAuthenticatedServiceIfNeeded(
+                        templateService,
+                        ServiceTemplateService.class,
+                        barnOptions().baseUri());
                 response = templateService.validate(dataStore);
             } else {
-                catalogService =
-                        initAuthenticatedServiceIfNeeded(catalogService, ServiceCatalogService.class, barn.baseUri());
+                catalogService = initAuthenticatedServiceIfNeeded(
+                        catalogService,
+                        ServiceCatalogService.class,
+                        barnOptions().baseUri());
                 response = catalogService.validate(dataStore);
             }
             result = response.data();

@@ -35,7 +35,6 @@ class NamespaceListTest {
     void setUp() {
         command = new NamespaceList();
         command.namespacesService = namespacesService;
-        command.host = "http://localhost:8080";
         command.mcpUrl = "http://localhost:8081";
     }
 

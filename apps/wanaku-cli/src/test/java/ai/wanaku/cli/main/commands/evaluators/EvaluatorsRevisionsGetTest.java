@@ -29,7 +29,6 @@ public class EvaluatorsRevisionsGetTest {
     void setUp() {
         command = new EvaluatorsRevisionsGet();
         command.evaluatorsService = evaluatorsService;
-        command.host = "http://localhost:8080";
     }
 
     @Test

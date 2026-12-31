@@ -14,7 +14,6 @@ import java.util.Properties;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.io.TemplateInstantiationRequest;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceTemplateService;
 import picocli.CommandLine;
@@ -29,9 +28,6 @@ public class ServiceTemplateInstantiate extends BaseCommand {
             description = "The template name",
             required = true)
     private String name;
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--properties"},
@@ -108,7 +104,8 @@ public class ServiceTemplateInstantiate extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        ServiceTemplateService service = initAuthenticatedService(ServiceTemplateService.class, barn.baseUri());
+        ServiceTemplateService service = initAuthenticatedService(
+                ServiceTemplateService.class, barnOptions().baseUri());
 
         Map<String, String> propsMap = resolveProperties(printer);
         if (propsMap == null) {

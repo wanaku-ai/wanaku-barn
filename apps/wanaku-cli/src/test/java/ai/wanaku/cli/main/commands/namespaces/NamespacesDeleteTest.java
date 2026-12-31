@@ -29,7 +29,6 @@ public class NamespacesDeleteTest {
     void setUp() {
         command = new NamespacesDelete();
         command.namespacesService = namespacesService;
-        command.host = "http://localhost:8080";
     }
 
     @Test

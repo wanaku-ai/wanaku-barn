@@ -13,7 +13,6 @@ import ai.wanaku.core.services.api.ForwardsService;
 
 import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandler;
 import static picocli.CommandLine.Command;
-import static picocli.CommandLine.Option;
 
 /**
  * Command to list port forwarding configurations in the Wanaku platform.
@@ -25,17 +24,11 @@ import static picocli.CommandLine.Option;
 @Command(name = "list", description = "List forward targets")
 public class ForwardsList extends BaseCommand {
 
-    @Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
 
-        ForwardsService forwardsService = initAuthenticatedService(ForwardsService.class, host);
+        ForwardsService forwardsService =
+                initAuthenticatedService(ForwardsService.class, apiHostOptions().host());
 
         try {
             WanakuResponse<List<ForwardReference>> wanakuResponseRestResponse = forwardsService.listForwards(null);

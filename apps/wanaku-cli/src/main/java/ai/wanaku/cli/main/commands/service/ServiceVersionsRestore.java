@@ -5,7 +5,6 @@ import jakarta.ws.rs.WebApplicationException;
 import org.jline.terminal.Terminal;
 import ai.wanaku.capabilities.sdk.api.types.DataStore;
 import ai.wanaku.cli.main.commands.BaseCommand;
-import ai.wanaku.cli.main.support.BarnApiOptions;
 import ai.wanaku.cli.main.support.WanakuPrinter;
 import ai.wanaku.core.services.api.ServiceCatalogService;
 import ai.wanaku.core.services.api.ServiceTemplateService;
@@ -17,9 +16,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.handleNotFound;
         name = "restore",
         description = "Restore an earlier version. The restore creates a new version with the earlier content")
 public class ServiceVersionsRestore extends BaseCommand {
-
-    @CommandLine.Mixin
-    BarnApiOptions barn;
 
     @CommandLine.Option(
             names = {"--name"},
@@ -49,10 +45,12 @@ public class ServiceVersionsRestore extends BaseCommand {
         DataStore restored;
         try {
             restored = template
-                    ? initAuthenticatedService(ServiceTemplateService.class, barn.baseUri())
+                    ? initAuthenticatedService(
+                                    ServiceTemplateService.class, barnOptions().baseUri())
                             .activateVersion(name, version, expectedVersion)
                             .data()
-                    : initAuthenticatedService(ServiceCatalogService.class, barn.baseUri())
+                    : initAuthenticatedService(
+                                    ServiceCatalogService.class, barnOptions().baseUri())
                             .activateVersion(name, version, expectedVersion)
                             .data();
         } catch (WebApplicationException ex) {

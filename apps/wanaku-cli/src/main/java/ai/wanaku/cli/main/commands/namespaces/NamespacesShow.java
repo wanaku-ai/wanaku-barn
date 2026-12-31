@@ -16,13 +16,6 @@ import static ai.wanaku.cli.main.support.ResponseHelper.commonResponseErrorHandl
 @CommandLine.Command(name = "show", description = "Show detailed information about a namespace")
 public class NamespacesShow extends BaseCommand {
 
-    @CommandLine.Option(
-            names = {"--host"},
-            description = "The API host",
-            defaultValue = "http://localhost:8080",
-            arity = "0..1")
-    protected String host;
-
     @CommandLine.Parameters(description = "The name of the namespace to show", arity = "1")
     String name;
 
@@ -30,7 +23,8 @@ public class NamespacesShow extends BaseCommand {
 
     @Override
     public Integer doCall(Terminal terminal, WanakuPrinter printer) throws Exception {
-        namespacesService = initAuthenticatedServiceIfNeeded(namespacesService, NamespacesService.class, host);
+        namespacesService = initAuthenticatedServiceIfNeeded(
+                namespacesService, NamespacesService.class, apiHostOptions().host());
 
         try {
             WanakuResponse<Namespace> response = namespacesService.getByName(name);

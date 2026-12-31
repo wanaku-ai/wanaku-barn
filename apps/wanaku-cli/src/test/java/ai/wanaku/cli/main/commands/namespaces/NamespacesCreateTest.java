@@ -31,7 +31,6 @@ public class NamespacesCreateTest {
     void setUp() {
         command = new NamespacesCreate();
         command.namespacesService = namespacesService;
-        command.host = "http://localhost:8080";
     }
 
     @Test

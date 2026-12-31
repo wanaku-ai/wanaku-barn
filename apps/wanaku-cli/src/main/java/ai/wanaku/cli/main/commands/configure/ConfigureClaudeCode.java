@@ -13,7 +13,7 @@ public class ConfigureClaudeCode extends BaseCommand {
 
     @CommandLine.Option(
             names = {"--host"},
-            description = "Wanaku host name",
+            description = "Wanaku host name (default: ${DEFAULT-VALUE})",
             defaultValue = DEFAULT_HOST)
     String host = DEFAULT_HOST;
 

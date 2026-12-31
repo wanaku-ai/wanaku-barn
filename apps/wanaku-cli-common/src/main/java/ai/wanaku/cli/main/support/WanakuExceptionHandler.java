@@ -185,8 +185,13 @@ public class WanakuExceptionHandler implements IExecutionExceptionHandler {
      */
     private String extractHostOption(ParseResult parseResult) {
         try {
-            if (parseResult.hasMatchedOption("--host")) {
-                return parseResult.matchedOption("--host").getValue();
+            ParseResult current = parseResult;
+            while (current != null) {
+                if (current.hasMatchedOption("--host")) {
+                    Object value = current.matchedOption("--host").getValue();
+                    return value != null ? value.toString() : null;
+                }
+                current = current.hasSubcommand() ? current.subcommand() : null;
             }
         } catch (Exception ignored) {
             // Ignore and return null if unable to extract host
