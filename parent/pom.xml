@@ -76,7 +76,7 @@
         <oauth2-oidc-sdk.version>11.39.1</oauth2-oidc-sdk.version>
         <palantir-format.version>2.71.0</palantir-format.version>
 
-        <nodejs.version>v22.18.0</nodejs.version>
+        <nodejs.version>v22.24.0</nodejs.version>
         <yarn.version>v1.22.22</yarn.version>
 
         <assembly.descriptor>src/main/assembly/assembly.xml</assembly.descriptor>
