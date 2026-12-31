@@ -14,7 +14,7 @@ unexport WANAKU_VERSION
 WANAKU_CLI_CMD:= java -jar $(mkfile_dir)/apps/wanaku-cli/target/quarkus-app/quarkus-run.jar
 WANAKU_LOCAL_CONFIG_DIR:=$(HOME)/Sync/Data/util/devel/wanaku
 WANAKU_SERVER_PLUGINS_DIR ?= $(HOME)/.wanaku/server/plugins
-WANAKU_SERVER_CONFIG_DIR ?= $(patsubst %/,%,$(dir $(WANAKU_SERVER_PLUGINS_DIR)))
+WANAKU_SERVER_CONFIG_DIR ?= $(abspath $(WANAKU_SERVER_PLUGINS_DIR)/..)
 WANAKU_BARN_DEV_PORT ?= 8180
 WANAKU_BARN_DEV_URL := http://localhost:$(WANAKU_BARN_DEV_PORT)
 
@@ -63,10 +63,11 @@ backend-dev:  ## Run the Barn backend in dev mode (logs in apps/wanaku-barn-back
 
 dev-plugins: dev-plugins-barn dev-plugins-debugger dev-plugins-topology  ## Build all UI plugins and install them into WANAKU_SERVER_PLUGINS_DIR
 
-dev-plugins-barn:  ## Build the Wanaku Barn UI plugin, install it, and replace plugins-config.json with its dev service URL
+dev-plugins-barn:  ## Build the Wanaku Barn UI plugin, install it, and replace plugins-config.json with its dev service URL (backup existing first)
 	cd apps/ui/admin && yarn build:plugin
 	$(MAKE) install-plugin ID=wanaku-barn SRC=apps/ui/admin/plugin-dist
 	mkdir -p $(WANAKU_SERVER_CONFIG_DIR)
+	@test -f $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json && cp $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json.bak || true
 	printf '{\n  "wanaku-barn": {\n    "wanaku-barn-api": {\n      "target": "%s"\n    }\n  }\n}\n' '$(WANAKU_BARN_DEV_URL)' > $(WANAKU_SERVER_CONFIG_DIR)/plugins-config.json
 
 dev-plugins-debugger:  ## Build the Deployment Debugger plugin and install it into WANAKU_SERVER_PLUGINS_DIR
@@ -79,6 +80,7 @@ dev-plugins-topology:  ## Build the Topology plugin and install it into WANAKU_S
 
 # Copy the plugin files, then stamp the installed manifest version from the POM.
 install-plugin:
+	@test -n "$(ID)" && test -d "$(SRC)" || { echo "Usage: make install-plugin ID=<plugin-id> SRC=<existing directory>" >&2; exit 2; }
 	rm -rf $(WANAKU_SERVER_PLUGINS_DIR)/$(ID)
 	mkdir -p $(WANAKU_SERVER_PLUGINS_DIR)/$(ID)
 	cp -r $(SRC)/. $(WANAKU_SERVER_PLUGINS_DIR)/$(ID)/
