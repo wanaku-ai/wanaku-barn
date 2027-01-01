@@ -231,8 +231,7 @@ export type putApiV1DataStoreResponseError = putApiV1DataStoreResponse400 & {
 };
 
 export type putApiV1DataStoreResponse =
-  | putApiV1DataStoreResponseSuccess
-  | putApiV1DataStoreResponseError;
+  putApiV1DataStoreResponseSuccess | putApiV1DataStoreResponseError;
 
 export const getPutApiV1DataStoreUrl = (params?: PutApiV1DataStoreParams) => {
   const normalizedParams = new URLSearchParams();
@@ -375,8 +374,7 @@ export type postApiV1DataStoreResponseError = postApiV1DataStoreResponse400 & {
 };
 
 export type postApiV1DataStoreResponse =
-  | postApiV1DataStoreResponseSuccess
-  | postApiV1DataStoreResponseError;
+  postApiV1DataStoreResponseSuccess | postApiV1DataStoreResponseError;
 
 export const getPostApiV1DataStoreUrl = () => {
   return `/api/v1/data-store`;
@@ -555,8 +553,7 @@ export type postApiV1KameletsResponseError = (
 };
 
 export type postApiV1KameletsResponse =
-  | postApiV1KameletsResponseSuccess
-  | postApiV1KameletsResponseError;
+  postApiV1KameletsResponseSuccess | postApiV1KameletsResponseError;
 
 export const getPostApiV1KameletsUrl = () => {
   return `/api/v1/kamelets`;
@@ -638,8 +635,7 @@ export type deleteApiV1KameletsNameResponseError = (
 };
 
 export type deleteApiV1KameletsNameResponse =
-  | deleteApiV1KameletsNameResponseSuccess
-  | deleteApiV1KameletsNameResponseError;
+  deleteApiV1KameletsNameResponseSuccess | deleteApiV1KameletsNameResponseError;
 
 export const getDeleteApiV1KameletsNameUrl = (name: string) => {
   return `/api/v1/kamelets/${name}`;
@@ -682,15 +678,13 @@ export type getApiV1KameletsNameResponseSuccess =
     headers: Headers;
   };
 export type getApiV1KameletsNameResponseError = (
-  | getApiV1KameletsNameResponse400
-  | getApiV1KameletsNameResponse404
+  getApiV1KameletsNameResponse400 | getApiV1KameletsNameResponse404
 ) & {
   headers: Headers;
 };
 
 export type getApiV1KameletsNameResponse =
-  | getApiV1KameletsNameResponseSuccess
-  | getApiV1KameletsNameResponseError;
+  getApiV1KameletsNameResponseSuccess | getApiV1KameletsNameResponseError;
 
 export const getGetApiV1KameletsNameUrl = (
   name: string,
@@ -984,15 +978,13 @@ export type getApiV1SemanticRoutersResponseSuccess =
     headers: Headers;
   };
 export type getApiV1SemanticRoutersResponseError = (
-  | getApiV1SemanticRoutersResponse400
-  | getApiV1SemanticRoutersResponse404
+  getApiV1SemanticRoutersResponse400 | getApiV1SemanticRoutersResponse404
 ) & {
   headers: Headers;
 };
 
 export type getApiV1SemanticRoutersResponse =
-  | getApiV1SemanticRoutersResponseSuccess
-  | getApiV1SemanticRoutersResponseError;
+  getApiV1SemanticRoutersResponseSuccess | getApiV1SemanticRoutersResponseError;
 
 export const getGetApiV1SemanticRoutersUrl = () => {
   return `/api/v1/semantic-routers`;
@@ -1034,8 +1026,7 @@ export type postApiV1SemanticRoutersResponseSuccess =
     headers: Headers;
   };
 export type postApiV1SemanticRoutersResponseError = (
-  | postApiV1SemanticRoutersResponse400
-  | postApiV1SemanticRoutersResponse404
+  postApiV1SemanticRoutersResponse400 | postApiV1SemanticRoutersResponse404
 ) & {
   headers: Headers;
 };
@@ -1642,8 +1633,7 @@ export type putApiV1SemanticRoutersIdResponseSuccess =
     headers: Headers;
   };
 export type putApiV1SemanticRoutersIdResponseError = (
-  | putApiV1SemanticRoutersIdResponse400
-  | putApiV1SemanticRoutersIdResponse404
+  putApiV1SemanticRoutersIdResponse400 | putApiV1SemanticRoutersIdResponse404
 ) & {
   headers: Headers;
 };
@@ -1747,8 +1737,7 @@ export type getApiV1SemanticRoutersIdResponseSuccess =
     headers: Headers;
   };
 export type getApiV1SemanticRoutersIdResponseError = (
-  | getApiV1SemanticRoutersIdResponse400
-  | getApiV1SemanticRoutersIdResponse404
+  getApiV1SemanticRoutersIdResponse400 | getApiV1SemanticRoutersIdResponse404
 ) & {
   headers: Headers;
 };
@@ -2011,8 +2000,7 @@ export type postApiV1ServiceCatalogResponseError =
   };
 
 export type postApiV1ServiceCatalogResponse =
-  | postApiV1ServiceCatalogResponseSuccess
-  | postApiV1ServiceCatalogResponseError;
+  postApiV1ServiceCatalogResponseSuccess | postApiV1ServiceCatalogResponseError;
 
 export const getPostApiV1ServiceCatalogUrl = (
   params?: PostApiV1ServiceCatalogParams,
