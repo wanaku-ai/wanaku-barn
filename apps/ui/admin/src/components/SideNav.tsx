@@ -20,35 +20,35 @@ function SideNavComponent({
     >
       <SideNavItems>
         <SideNavMenuItem
-          element={Link}
+          as={Link}
           to={Links.DataStores}
           onClick={onClickSideNavExpand}
         >
           Data Stores
         </SideNavMenuItem>
         <SideNavMenuItem
-          element={Link}
+          as={Link}
           to={Links.ServiceCatalog}
           onClick={onClickSideNavExpand}
         >
           Service Catalog
         </SideNavMenuItem>
         <SideNavMenuItem
-          element={Link}
+          as={Link}
           to={Links.SemanticRouters}
           onClick={onClickSideNavExpand}
         >
           Semantic Routers
         </SideNavMenuItem>
         <SideNavMenuItem
-          element={Link}
+          as={Link}
           to={Links.Kamelets}
           onClick={onClickSideNavExpand}
         >
           Kamelets
         </SideNavMenuItem>
         <SideNavMenuItem
-          element={Link}
+          as={Link}
           to={Links.ChangeHistory}
           onClick={onClickSideNavExpand}
         >
