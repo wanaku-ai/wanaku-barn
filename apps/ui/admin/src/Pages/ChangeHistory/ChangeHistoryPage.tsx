@@ -24,6 +24,7 @@ const targetTypes = [
   { value: "semantic_router", label: "Semantic routers" },
   { value: "data_store", label: "Data stores" },
   { value: "kamelet", label: "Kamelets" },
+  { value: "mcp_server", label: "MCP servers" },
 ];
 
 const headers = [

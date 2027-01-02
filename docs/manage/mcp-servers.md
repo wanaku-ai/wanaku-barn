@@ -1,6 +1,6 @@
 ---
 title: MCP server collection
-description: Keep a collection of MCP servers in Barn with the REST API, and add a server from the collection to the Wanaku router as a forward.
+description: Keep a collection of MCP servers in Barn with the admin UI or the REST API, and add a server from the collection to the Wanaku router as a forward.
 ---
 
 # Manage a collection of MCP servers
@@ -35,7 +35,21 @@ spec:
 > [!WARNING]
 > Each client that can use the Barn API can add servers to the router with this token. Restrict access to Barn. See [Secure a deployment](../operate/secure-a-deployment.md).
 
-## Manage the collection
+## Use the MCP Servers page
+
+The admin UI shows the collection on the **MCP Servers** page.
+
+1. Open **MCP Servers**.
+2. Select **Add MCP server**.
+3. Enter the name and the URL. The description and the namespace are optional.
+4. Select **Save**.
+5. In the row of the server, select the first button, for example **Add weather to the router**.
+
+The page then shows how many tools, resources, and prompts the router discovered. If the router cannot reach the MCP server, the page shows a warning with the reason. The router keeps the forward.
+
+Each row also has buttons to edit and remove the server. These actions do not change the router. See [Change or remove a server](#change-or-remove-a-server).
+
+## Manage the collection with the REST API
 
 Each server has these fields:
 
@@ -66,7 +80,7 @@ These endpoints manage the collection. They do not change the router:
 
 A server that is not valid returns `422` with the reason in `error.message`. An unknown name returns `404`.
 
-## Add a server to the router
+## Add a server to the router with the REST API
 
 ```bash
 curl -X POST http://localhost:8180/api/v1/mcp-servers/weather/apply \

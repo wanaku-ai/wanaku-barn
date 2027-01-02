@@ -1,0 +1,7 @@
+.mcp-servers {
+  &__scroll { overflow-x: auto; }
+  &__actions { display: flex; }
+  &__fields { display: grid; gap: 1.5rem; }
+  .cds--data-table td { overflow-wrap: anywhere; max-width: 24rem; }
+  .cds--data-table td:last-child { min-width: 9rem; }
+}
