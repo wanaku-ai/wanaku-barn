@@ -30,9 +30,11 @@ const ZIP_TYPES = new Set(["catalog", "catalog.removed", "template", "template.r
 const KAMELET_TYPES = new Set(["kamelet-revision", "kamelet-current"]);
 // Semantic authoring records and experts store plain JSON; a Kamelet current pointer stores a bare digest.
 const JSON_TYPES = new Set(["semantic-definition", "semantic-publication", "semantic-current-publication",
-  "semantic-expert", "semantic-expert-initialization"]);
+  "semantic-expert", "semantic-expert-initialization", "mcp-server"]);
 // Experts are owned by the expert API; the backend rejects their deletion from the data store.
 const EXPERT_TYPES = new Set(["semantic-expert", "semantic-expert-initialization"]);
+// The backend rejects the deletion of MCP servers from the data store.
+const MCP_SERVER_TYPE = "mcp-server";
 
 const ZIP_FORMAT: PayloadFormat = {encoding: "base64", mimeType: MIME_ZIP, extension: ".zip"};
 const JSON_FORMAT: PayloadFormat = {encoding: "text", mimeType: MIME_JSON_UTF8, extension: ".json"};
@@ -42,7 +44,7 @@ const BINARY_FORMAT: PayloadFormat = {encoding: "base64", mimeType: MIME_OCTET_S
 
 export function isProtectedRecord(record: DataStoreRecord): boolean {
   const type = record.labels?.["wanaku.type"] || "";
-  return ZIP_TYPES.has(type) || KAMELET_TYPES.has(type) || EXPERT_TYPES.has(type)
+  return ZIP_TYPES.has(type) || KAMELET_TYPES.has(type) || EXPERT_TYPES.has(type) || type === MCP_SERVER_TYPE
     || record.labels?.["semantic.immutable"] === "true"
     || record.labels?.["kamelet.immutable"] === "true"
     || [record.name, record.id].some(value => value?.startsWith("kamelet-revision-") || value?.startsWith("kamelet-current-"));

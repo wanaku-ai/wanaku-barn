@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Map;
 import org.jboss.logging.Logger;
+import ai.wanaku.backend.api.v1.mcpservers.McpServerBean;
 import ai.wanaku.backend.common.LabelsAwareWanakuEntityBean;
 import ai.wanaku.backend.core.persistence.api.DataStoreRepository;
 import ai.wanaku.backend.core.persistence.api.Page;
@@ -228,6 +229,10 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
 
     private static void rejectImmutable(DataStore data) {
         rejectExpert(data);
+        if (data != null
+                && data.getLabels() != null
+                && McpServerBean.TYPE.equals(data.getLabels().get("wanaku.type")))
+            throw new EntityAlreadyExistsException("Use the MCP server API to modify MCP servers");
         if (data != null && (managedKameletId(data.getId()) || managedKameletId(data.getName())))
             throw new EntityAlreadyExistsException("Use the Kamelet catalog API to modify managed Kamelets");
         if (data != null
