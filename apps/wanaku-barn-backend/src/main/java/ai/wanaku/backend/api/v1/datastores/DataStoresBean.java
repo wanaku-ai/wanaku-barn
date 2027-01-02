@@ -47,6 +47,7 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         LOG.debugf("Adding data store: %s", dataStore);
         if (dataStore.getId() != null) rejectProtected(dataStoreRepository.findById(dataStore.getId()));
         rejectProtected(dataStore);
+        rejectMcpServerName(dataStore);
         return dataStoreRepository.create(dataStore);
     }
 
@@ -80,6 +81,7 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         }
         rejectProtected(existing);
         rejectProtected(dataStore);
+        rejectMcpServerName(dataStore);
         DataStore stored = dataStoreRepository.update(dataStore.getId(), dataStore, expectedRevision);
         if (stored == null) {
             throw notFound(dataStore.getId());
@@ -205,6 +207,15 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         if ("semantic-definition".equals(type) || "semantic-publication".equals(type))
             throw new WanakuException("Use the semantic router API to modify semantic authoring records");
         rejectImmutable(data);
+    }
+
+    /**
+     * Keeps uploads from taking the record name of an MCP server. Checks only new content, so that an older upload
+     * with such a name can still be renamed or deleted.
+     */
+    private static void rejectMcpServerName(DataStore data) {
+        if (data.getName() != null && data.getName().startsWith(McpServerBean.PREFIX))
+            throw new EntityAlreadyExistsException("Names that start with 'mcp-server-' are reserved for MCP servers");
     }
 
     private static void rejectManagedName(String id) {

@@ -21,7 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @ApplicationScoped
 public class McpServerBean {
     public static final String TYPE = "mcp-server";
-    private static final String PREFIX = TYPE + "-";
+    public static final String PREFIX = TYPE + "-";
 
     @Inject
     DataStoreRepository repository;

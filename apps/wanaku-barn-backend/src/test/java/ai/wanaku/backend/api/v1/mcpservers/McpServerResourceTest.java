@@ -11,6 +11,7 @@ import ai.wanaku.backend.api.v1.mcpservers.model.McpServerApplyResult;
 import ai.wanaku.backend.core.persistence.api.DataStoreRepository;
 import ai.wanaku.capabilities.sdk.api.exceptions.EntityAlreadyExistsException;
 import ai.wanaku.capabilities.sdk.api.exceptions.ServiceUnavailableException;
+import ai.wanaku.capabilities.sdk.api.types.DataStore;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
@@ -173,6 +174,36 @@ class McpServerResourceTest {
                 .statusCode(409);
 
         given().get(API + "/" + NAME).then().statusCode(200).body("data.url", equalTo("http://weather:8080/mcp"));
+    }
+
+    @Test
+    void dataStoreUploadsCannotTakeTheNameOfAServer() {
+        given().contentType("application/json")
+                .body(Map.of("name", ID, "data", "e30="))
+                .post("/api/v1/data-store")
+                .then()
+                .statusCode(409);
+        create(server()).statusCode(200);
+    }
+
+    @Test
+    void olderUploadsWithAReservedNameCanBeRenamedAndDeleted() {
+        DataStore upload = new DataStore();
+        upload.setId("older-upload");
+        upload.setName(ID);
+        upload.setData("e30=");
+        repository.create(upload);
+        try {
+            given().contentType("application/json")
+                    .body(Map.of("id", "older-upload", "name", "renamed-upload", "data", "e30="))
+                    .put("/api/v1/data-store")
+                    .then()
+                    .statusCode(200);
+            create(server()).statusCode(200);
+            given().delete("/api/v1/data-store/older-upload").then().statusCode(200);
+        } finally {
+            repository.deleteById("older-upload");
+        }
     }
 
     private static Map<String, String> server() {
