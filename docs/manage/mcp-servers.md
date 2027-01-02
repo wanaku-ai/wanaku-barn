@@ -22,6 +22,16 @@ wanaku.router.url=http://localhost:8080
 
 If a proxy in front of the router requires a bearer token, also set `wanaku.router.token`. Use the `WANAKU_ROUTER_TOKEN` environment variable to keep the token out of files. See [Wanaku configuration](../reference/configuration.md#1-barn-backend).
 
+The Wanaku Operator does not set the router URL. In a cluster, add it to `spec.barn.env` of the `WanakuRouter` resource. Replace `<router>` with the name of that resource:
+
+```yaml
+spec:
+  barn:
+    env:
+      - name: WANAKU_ROUTER_URL
+        value: http://server-<router>:8080
+```
+
 > [!WARNING]
 > Each client that can use the Barn API can add servers to the router with this token. Restrict access to Barn. See [Secure a deployment](../operate/secure-a-deployment.md).
 

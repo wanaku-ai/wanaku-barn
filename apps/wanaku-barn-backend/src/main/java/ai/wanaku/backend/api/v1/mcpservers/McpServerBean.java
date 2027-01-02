@@ -102,8 +102,9 @@ public class McpServerBean {
         try {
             URI uri = URI.create(value);
             return ("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
-                    && uri.getHost() != null
-                    && uri.getUserInfo() == null;
+                    && uri.getRawAuthority() != null
+                    // URI.getHost() is null for host names with an underscore
+                    && uri.getRawAuthority().matches("[^@:][^@]*");
         } catch (IllegalArgumentException e) {
             return false;
         }

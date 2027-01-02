@@ -4,12 +4,16 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.net.http.HttpTimeoutException;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.jboss.logging.Logger;
 import ai.wanaku.backend.WanakuRouterConfig;
 import ai.wanaku.backend.api.v1.exceptions.InvalidPayloadException;
@@ -58,24 +62,33 @@ public class RouterForwardClient {
     private HttpResponse<String> send(McpServer server) {
         String url = config.url()
                 .orElseThrow(() -> unavailable("The router is not configured. Set wanaku.router.url", null));
+        CompletableFuture<HttpResponse<String>> pending = null;
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(
                             URI.create(url.replaceAll("/+$", "") + "/api/v1/forwards"))
-                    .timeout(config.timeout())
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(
                             Map.of("name", server.name, "address", server.url, "namespace", server.namespace))));
             config.token().ifPresent(token -> request.header("Authorization", "Bearer " + token));
-            return client.send(request.build(), HttpResponse.BodyHandlers.ofString());
+            pending = client.sendAsync(request.build(), HttpResponse.BodyHandlers.ofString());
+            // HttpRequest.timeout does not cover the response body
+            return pending.get(config.timeout().toMillis(), TimeUnit.MILLISECONDS);
         } catch (IllegalArgumentException e) {
             // The cause can quote the token
             throw unavailable(
                     "The router configuration is not valid. Check wanaku.router.url and wanaku.router.token", null);
-        } catch (HttpTimeoutException e) {
+        } catch (TimeoutException e) {
+            pending.cancel(true);
             throw unavailable("The router did not answer in time. It can still add the MCP server", e);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof ConnectException) {
+                throw unavailable("Barn cannot connect to the router", e);
+            }
+            throw unavailable("The connection to the router failed. The router can still add the MCP server", e);
         } catch (IOException e) {
-            throw unavailable("Barn cannot connect to the router", e);
+            throw new IllegalStateException("Cannot encode the forward", e);
         } catch (InterruptedException e) {
+            pending.cancel(true);
             Thread.currentThread().interrupt();
             throw unavailable("The request to the router was interrupted", e);
         }
@@ -106,7 +119,8 @@ public class RouterForwardClient {
     }
 
     private static String error(JsonNode body) {
-        return body.path("error").asText("no reason given");
+        JsonNode error = body.path("error");
+        return (error.isObject() ? error.path("message") : error).asText("no reason given");
     }
 
     private static ServiceUnavailableException unavailable(String message, Exception cause) {

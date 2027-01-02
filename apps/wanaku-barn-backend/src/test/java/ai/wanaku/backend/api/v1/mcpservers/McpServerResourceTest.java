@@ -22,6 +22,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doReturn;
@@ -97,6 +98,7 @@ class McpServerResourceTest {
                 "url, weather:8080/mcp",
                 "url, ftp://weather/mcp",
                 "url, http:///mcp",
+                "url, http://:8080/mcp",
                 "url, http://user:password@weather/mcp",
                 "url, http://not a url",
                 "namespace, Sales_Team"
@@ -105,6 +107,14 @@ class McpServerResourceTest {
         Map<String, String> server = server();
         server.put(field, value);
         create(server).statusCode(422).body("error.message", containsString(field.equals("url") ? "URL" : field));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://weather_mcp:8080/mcp", "http://[::1]:8080/mcp", "HTTPS://weather.example"})
+    void acceptsValidAddresses(String url) {
+        Map<String, String> server = server();
+        server.put("url", url);
+        create(server).statusCode(200).body("data.url", equalTo(url));
     }
 
     @Test

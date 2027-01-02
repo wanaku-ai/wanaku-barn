@@ -1,7 +1,10 @@
 package ai.wanaku.backend.api.v1.mcpservers;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
@@ -124,6 +127,11 @@ class RouterForwardClientTest {
         assertThatThrownBy(() -> client.add(server()))
                 .isInstanceOf(InvalidPayloadException.class)
                 .hasMessageContaining("bad namespace");
+
+        response = "{\"data\":null,\"error\":{\"message\":\"bad address\"}}";
+        assertThatThrownBy(() -> client.add(server()))
+                .isInstanceOf(InvalidPayloadException.class)
+                .hasMessageContaining("bad address");
     }
 
     @Test
@@ -143,6 +151,40 @@ class RouterForwardClientTest {
         when(config.timeout()).thenReturn(Duration.ofMillis(200));
         delayMillis = 1000;
         assertUnavailable("The router did not answer in time. It can still add the MCP server");
+    }
+
+    @Test
+    void reportsARouterThatStallsAfterTheResponseHeaders() throws Exception {
+        when(config.timeout()).thenReturn(Duration.ofMillis(500));
+        try (ServerSocket socket = rawRouter("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n{", 5000)) {
+            assertUnavailable("The router did not answer in time. It can still add the MCP server");
+        }
+    }
+
+    @Test
+    void reportsAConnectionThatBreaksAfterTheRequest() throws Exception {
+        try (ServerSocket socket = rawRouter("", 0)) {
+            assertUnavailable("The connection to the router failed. The router can still add the MCP server");
+        }
+    }
+
+    /** Sends a partial response, keeps the connection open for some time, then closes it. */
+    private ServerSocket rawRouter(String partialResponse, long openMillis) throws IOException {
+        ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
+        when(config.url()).thenReturn(Optional.of("http://127.0.0.1:" + socket.getLocalPort()));
+        Thread thread = new Thread(() -> {
+            try (Socket connection = socket.accept()) {
+                connection.getInputStream().read(new byte[8192]);
+                connection.getOutputStream().write(partialResponse.getBytes(StandardCharsets.UTF_8));
+                connection.getOutputStream().flush();
+                Thread.sleep(openMillis);
+            } catch (IOException | InterruptedException e) {
+                // The test ended
+            }
+        });
+        thread.setDaemon(true);
+        thread.start();
+        return socket;
     }
 
     @Test
