@@ -106,7 +106,7 @@ The data store API uses optimistic concurrency control to prevent lost updates:
 - If the entry does not exist, the server returns HTTP 404. The server checks existence before it checks the revision.
 - If `If-Match` and `expectedRevision` specify different revisions, or if `If-Match` is not a single numeric entity tag, the server returns HTTP 400.
 - Requests without a revision are not conditional. Earlier clients continue to work.
-- Entry names that start with `mcp-server-` are reserved for the [MCP server collection](mcp-servers.md). A create or an update with such a name returns HTTP 409.
+- Entry names, and the IDs of new entries, that start with `mcp-server-` are reserved for the [MCP server collection](mcp-servers.md). A request that uses one returns HTTP 409.
 - Entry names are unique. A create or a rename that uses the name of another entry returns HTTP 409.
 - Bulk deletes (by name or by label expression) are not conditional.
 

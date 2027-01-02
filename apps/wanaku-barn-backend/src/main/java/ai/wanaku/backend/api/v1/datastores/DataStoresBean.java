@@ -47,7 +47,8 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         LOG.debugf("Adding data store: %s", dataStore);
         if (dataStore.getId() != null) rejectProtected(dataStoreRepository.findById(dataStore.getId()));
         rejectProtected(dataStore);
-        rejectMcpServerName(dataStore);
+        rejectMcpServerKey(dataStore.getId());
+        rejectMcpServerKey(dataStore.getName());
         return dataStoreRepository.create(dataStore);
     }
 
@@ -81,7 +82,7 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         }
         rejectProtected(existing);
         rejectProtected(dataStore);
-        rejectMcpServerName(dataStore);
+        rejectMcpServerKey(dataStore.getName());
         DataStore stored = dataStoreRepository.update(dataStore.getId(), dataStore, expectedRevision);
         if (stored == null) {
             throw notFound(dataStore.getId());
@@ -210,12 +211,13 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
     }
 
     /**
-     * Keeps uploads from taking the record name of an MCP server. Checks only new content, so that an older upload
-     * with such a name can still be renamed or deleted.
+     * Keeps uploads from taking the record ID or name of an MCP server. Checks only new values, so that an older
+     * upload with such an ID or name can still be changed or deleted.
      */
-    private static void rejectMcpServerName(DataStore data) {
-        if (data.getName() != null && data.getName().startsWith(McpServerBean.PREFIX))
-            throw new EntityAlreadyExistsException("Names that start with 'mcp-server-' are reserved for MCP servers");
+    private static void rejectMcpServerKey(String key) {
+        if (key != null && key.startsWith(McpServerBean.PREFIX))
+            throw new EntityAlreadyExistsException(
+                    "IDs and names that start with 'mcp-server-' are reserved for MCP servers");
     }
 
     private static void rejectManagedName(String id) {

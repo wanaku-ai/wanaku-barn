@@ -177,7 +177,12 @@ class McpServerResourceTest {
     }
 
     @Test
-    void dataStoreUploadsCannotTakeTheNameOfAServer() {
+    void dataStoreUploadsCannotTakeTheIdOrNameOfAServer() {
+        given().contentType("application/json")
+                .body(Map.of("id", ID, "name", "notes", "data", "e30="))
+                .post("/api/v1/data-store")
+                .then()
+                .statusCode(409);
         given().contentType("application/json")
                 .body(Map.of("name", ID, "data", "e30="))
                 .post("/api/v1/data-store")
