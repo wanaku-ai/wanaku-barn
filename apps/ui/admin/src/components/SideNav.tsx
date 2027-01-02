@@ -49,6 +49,13 @@ function SideNavComponent({
         </SideNavMenuItem>
         <SideNavMenuItem
           as={Link}
+          to={Links.McpServers}
+          onClick={onClickSideNavExpand}
+        >
+          MCP Servers
+        </SideNavMenuItem>
+        <SideNavMenuItem
+          as={Link}
           to={Links.ChangeHistory}
           onClick={onClickSideNavExpand}
         >

@@ -11,6 +11,7 @@ import { DataStoresPage } from "./Pages/DataStores/DataStoresPage";
 import { ServiceCatalogPage } from "./Pages/ServiceCatalog/ServiceCatalogPage";
 import { SemanticRoutersPage } from "./Pages/SemanticRouters/SemanticRoutersPage";
 import { KameletsPage } from "./Pages/Kamelets/KameletsPage";
+import { McpServersPage } from "./Pages/McpServers/McpServersPage";
 import { ChangeHistoryPage } from "./Pages/ChangeHistory/ChangeHistoryPage";
 import "./plugin-styles.scss";
 
@@ -102,6 +103,18 @@ export async function activate(host: PluginHost) {
     host.pages.register({
       route: "/wanaku/kamelets",
       mount: (container) => mountPage(container, KameletsPage),
+    }),
+  );
+  disposables.push(
+    host.navigation.add({
+      id: "wanaku-mcp-servers",
+      label: "MCP Servers",
+      route: "/wanaku/mcp-servers",
+      order: 135,
+    }),
+    host.pages.register({
+      route: "/wanaku/mcp-servers",
+      mount: (container) => mountPage(container, McpServersPage),
     }),
   );
   disposables.push(

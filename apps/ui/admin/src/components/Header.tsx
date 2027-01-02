@@ -51,6 +51,9 @@ function HeaderComponent({
         <HeaderMenuItem as={Link} to={Links.Kamelets}>
           Kamelets
         </HeaderMenuItem>
+        <HeaderMenuItem as={Link} to={Links.McpServers}>
+          MCP Servers
+        </HeaderMenuItem>
         <HeaderMenuItem as={Link} to={Links.ChangeHistory}>
           Change History
         </HeaderMenuItem>

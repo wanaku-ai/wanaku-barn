@@ -30,6 +30,10 @@ export const router = createHashRouter([
         lazy: async () => import("./Pages/SemanticRouters"),
       },
       {
+        path: Links.McpServers,
+        lazy: async () => import("./Pages/McpServers"),
+      },
+      {
         path: Links.ChangeHistory,
         lazy: async () => import("./Pages/ChangeHistory"),
       },
