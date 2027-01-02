@@ -30,6 +30,7 @@ import type {
   GetApiV1ServiceTemplateVersionsGetParams,
   GetApiV1ServiceTemplateVersionsParams,
   KameletUpload,
+  McpServer,
   PostApiV1ManagementImportParams,
   PostApiV1ServiceCatalogNameVersionsVersionActivateParams,
   PostApiV1ServiceCatalogParams,
@@ -56,6 +57,7 @@ import type {
   WanakuResponseListDataStoreRecord,
   WanakuResponseListKameletSummary,
   WanakuResponseListMapStringObject,
+  WanakuResponseListMcpServer,
   WanakuResponseListSemanticAction,
   WanakuResponseListSemanticExpert,
   WanakuResponseListSemanticPublication,
@@ -65,6 +67,8 @@ import type {
   WanakuResponseMapStringMapStringString,
   WanakuResponseMapStringObject,
   WanakuResponseMapStringString,
+  WanakuResponseMcpServer,
+  WanakuResponseMcpServerApplyResult,
   WanakuResponseSemanticExpert,
   WanakuResponseSemanticPreview,
   WanakuResponseSemanticPublication,
@@ -990,6 +994,278 @@ export const getApiV1ManagementStatistics = async (
     {
       ...options,
       method: "GET",
+    },
+  );
+};
+
+export type getApiV1McpServersResponse200 = {
+  data: WanakuResponseListMcpServer;
+  status: 200;
+};
+
+export type getApiV1McpServersResponseSuccess =
+  getApiV1McpServersResponse200 & {
+    headers: Headers;
+  };
+export type getApiV1McpServersResponse = getApiV1McpServersResponseSuccess;
+
+export const getGetApiV1McpServersUrl = () => {
+  return `/api/v1/mcp-servers`;
+};
+
+/**
+ * @summary List MCP servers
+ */
+export const getApiV1McpServers = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getApiV1McpServersResponse> => {
+  return customFetch<getApiV1McpServersResponse>(getGetApiV1McpServersUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export type postApiV1McpServersResponse200 = {
+  data: WanakuResponseMcpServer;
+  status: 200;
+};
+
+export type postApiV1McpServersResponse409 = {
+  data: void;
+  status: 409;
+};
+
+export type postApiV1McpServersResponse422 = {
+  data: void;
+  status: 422;
+};
+
+export type postApiV1McpServersResponseSuccess =
+  postApiV1McpServersResponse200 & {
+    headers: Headers;
+  };
+export type postApiV1McpServersResponseError = (
+  postApiV1McpServersResponse409 | postApiV1McpServersResponse422
+) & {
+  headers: Headers;
+};
+
+export type postApiV1McpServersResponse =
+  postApiV1McpServersResponseSuccess | postApiV1McpServersResponseError;
+
+export const getPostApiV1McpServersUrl = () => {
+  return `/api/v1/mcp-servers`;
+};
+
+/**
+ * Store an MCP server. This does not change the router.
+ * @summary Add an MCP server
+ */
+export const postApiV1McpServers = async (
+  mcpServer: McpServer,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<postApiV1McpServersResponse> => {
+  return customFetch<postApiV1McpServersResponse>(getPostApiV1McpServersUrl(), {
+    ...options,
+    ...jsonRequestOptions("POST", mcpServer, options?.headers),
+  });
+};
+
+export type putApiV1McpServersNameResponse200 = {
+  data: WanakuResponseMcpServer;
+  status: 200;
+};
+
+export type putApiV1McpServersNameResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type putApiV1McpServersNameResponse422 = {
+  data: void;
+  status: 422;
+};
+
+export type putApiV1McpServersNameResponseSuccess =
+  putApiV1McpServersNameResponse200 & {
+    headers: Headers;
+  };
+export type putApiV1McpServersNameResponseError = (
+  putApiV1McpServersNameResponse404 | putApiV1McpServersNameResponse422
+) & {
+  headers: Headers;
+};
+
+export type putApiV1McpServersNameResponse =
+  putApiV1McpServersNameResponseSuccess | putApiV1McpServersNameResponseError;
+
+export const getPutApiV1McpServersNameUrl = (name: string) => {
+  return `/api/v1/mcp-servers/${name}`;
+};
+
+/**
+ * Replace a stored MCP server. The name cannot change. This does not change the router.
+ * @summary Update an MCP server
+ */
+export const putApiV1McpServersName = async (
+  name: string,
+  mcpServer: McpServer,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<putApiV1McpServersNameResponse> => {
+  return customFetch<putApiV1McpServersNameResponse>(
+    getPutApiV1McpServersNameUrl(name),
+    {
+      ...options,
+      ...jsonRequestOptions("PUT", mcpServer, options?.headers),
+    },
+  );
+};
+
+export type deleteApiV1McpServersNameResponse200 = {
+  data: WanakuResponseVoid;
+  status: 200;
+};
+
+export type deleteApiV1McpServersNameResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type deleteApiV1McpServersNameResponseSuccess =
+  deleteApiV1McpServersNameResponse200 & {
+    headers: Headers;
+  };
+export type deleteApiV1McpServersNameResponseError =
+  deleteApiV1McpServersNameResponse404 & {
+    headers: Headers;
+  };
+
+export type deleteApiV1McpServersNameResponse =
+  | deleteApiV1McpServersNameResponseSuccess
+  | deleteApiV1McpServersNameResponseError;
+
+export const getDeleteApiV1McpServersNameUrl = (name: string) => {
+  return `/api/v1/mcp-servers/${name}`;
+};
+
+/**
+ * Remove a stored MCP server. This does not remove the forward from the router.
+ * @summary Remove an MCP server
+ */
+export const deleteApiV1McpServersName = async (
+  name: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<deleteApiV1McpServersNameResponse> => {
+  return customFetch<deleteApiV1McpServersNameResponse>(
+    getDeleteApiV1McpServersNameUrl(name),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export type getApiV1McpServersNameResponse200 = {
+  data: WanakuResponseMcpServer;
+  status: 200;
+};
+
+export type getApiV1McpServersNameResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type getApiV1McpServersNameResponseSuccess =
+  getApiV1McpServersNameResponse200 & {
+    headers: Headers;
+  };
+export type getApiV1McpServersNameResponseError =
+  getApiV1McpServersNameResponse404 & {
+    headers: Headers;
+  };
+
+export type getApiV1McpServersNameResponse =
+  getApiV1McpServersNameResponseSuccess | getApiV1McpServersNameResponseError;
+
+export const getGetApiV1McpServersNameUrl = (name: string) => {
+  return `/api/v1/mcp-servers/${name}`;
+};
+
+/**
+ * @summary Get an MCP server
+ */
+export const getApiV1McpServersName = async (
+  name: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getApiV1McpServersNameResponse> => {
+  return customFetch<getApiV1McpServersNameResponse>(
+    getGetApiV1McpServersNameUrl(name),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export type postApiV1McpServersNameApplyResponse200 = {
+  data: WanakuResponseMcpServerApplyResult;
+  status: 200;
+};
+
+export type postApiV1McpServersNameApplyResponse404 = {
+  data: void;
+  status: 404;
+};
+
+export type postApiV1McpServersNameApplyResponse409 = {
+  data: void;
+  status: 409;
+};
+
+export type postApiV1McpServersNameApplyResponse422 = {
+  data: void;
+  status: 422;
+};
+
+export type postApiV1McpServersNameApplyResponse502 = {
+  data: void;
+  status: 502;
+};
+
+export type postApiV1McpServersNameApplyResponseSuccess =
+  postApiV1McpServersNameApplyResponse200 & {
+    headers: Headers;
+  };
+export type postApiV1McpServersNameApplyResponseError = (
+  | postApiV1McpServersNameApplyResponse404
+  | postApiV1McpServersNameApplyResponse409
+  | postApiV1McpServersNameApplyResponse422
+  | postApiV1McpServersNameApplyResponse502
+) & {
+  headers: Headers;
+};
+
+export type postApiV1McpServersNameApplyResponse =
+  | postApiV1McpServersNameApplyResponseSuccess
+  | postApiV1McpServersNameApplyResponseError;
+
+export const getPostApiV1McpServersNameApplyUrl = (name: string) => {
+  return `/api/v1/mcp-servers/${name}/apply`;
+};
+
+/**
+ * Create a forward for the MCP server in the router. The router keeps the forward when it cannot reach the MCP server; the result then has available=false. An existing forward with the same name is not replaced.
+ * @summary Add an MCP server to the router
+ */
+export const postApiV1McpServersNameApply = async (
+  name: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<postApiV1McpServersNameApplyResponse> => {
+  return customFetch<postApiV1McpServersNameApplyResponse>(
+    getPostApiV1McpServersNameApplyUrl(name),
+    {
+      ...options,
+      method: "POST",
     },
   );
 };

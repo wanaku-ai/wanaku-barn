@@ -45,6 +45,7 @@
         { "text": "Kamelet catalog", "link": "manage/kamelets" },
         { "text": "Run integrations in the cloud", "link": "manage/cloud-run" },
         { "text": "Data stores", "link": "manage/data-stores" },
+        { "text": "MCP server collection", "link": "manage/mcp-servers" },
         { "text": "Create a semantic router", "link": "manage/semantic-routing-wizard" },
         { "text": "Semantic router contract", "link": "manage/semantic-router-contract" },
         { "text": "Audit trail", "link": "manage/audit-trail" },

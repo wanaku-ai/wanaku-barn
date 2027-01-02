@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Map;
 import org.jboss.logging.Logger;
+import ai.wanaku.backend.api.v1.mcpservers.McpServerBean;
 import ai.wanaku.backend.common.LabelsAwareWanakuEntityBean;
 import ai.wanaku.backend.core.persistence.api.DataStoreRepository;
 import ai.wanaku.backend.core.persistence.api.Page;
@@ -46,6 +47,8 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         LOG.debugf("Adding data store: %s", dataStore);
         if (dataStore.getId() != null) rejectProtected(dataStoreRepository.findById(dataStore.getId()));
         rejectProtected(dataStore);
+        rejectMcpServerKey(dataStore.getId());
+        rejectMcpServerKey(dataStore.getName());
         return dataStoreRepository.create(dataStore);
     }
 
@@ -79,6 +82,7 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         }
         rejectProtected(existing);
         rejectProtected(dataStore);
+        rejectMcpServerKey(dataStore.getName());
         DataStore stored = dataStoreRepository.update(dataStore.getId(), dataStore, expectedRevision);
         if (stored == null) {
             throw notFound(dataStore.getId());
@@ -206,6 +210,16 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
         rejectImmutable(data);
     }
 
+    /**
+     * Keeps uploads from taking the record ID or name of an MCP server. Checks only new values, so that an older
+     * upload with such an ID or name can still be changed or deleted.
+     */
+    private static void rejectMcpServerKey(String key) {
+        if (key != null && key.startsWith(McpServerBean.PREFIX))
+            throw new EntityAlreadyExistsException(
+                    "IDs and names that start with 'mcp-server-' are reserved for MCP servers");
+    }
+
     private static void rejectManagedName(String id) {
         if (id != null && id.startsWith("semantic-expert-"))
             throw new WanakuException("Use the semantic expert API to modify experts");
@@ -228,6 +242,10 @@ public class DataStoresBean extends LabelsAwareWanakuEntityBean<DataStore> {
 
     private static void rejectImmutable(DataStore data) {
         rejectExpert(data);
+        if (data != null
+                && data.getLabels() != null
+                && McpServerBean.TYPE.equals(data.getLabels().get("wanaku.type")))
+            throw new EntityAlreadyExistsException("Use the MCP server API to modify MCP servers");
         if (data != null && (managedKameletId(data.getId()) || managedKameletId(data.getName())))
             throw new EntityAlreadyExistsException("Use the Kamelet catalog API to modify managed Kamelets");
         if (data != null

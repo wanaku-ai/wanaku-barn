@@ -40,6 +40,7 @@ const jsonRecords: [string, unknown][] = [
   ['semantic-current-publication', { revision: `r${'a'.repeat(24)}` }],
   ['semantic-expert', { id: 'support', name: 'Support expert' }],
   ['semantic-expert-initialization', true],
+  ['mcp-server', { name: 'weather', url: 'http://weather:8080/mcp' }],
 ];
 
 for (const [type, record] of jsonRecords) {
@@ -138,8 +139,8 @@ test('show persisted labels and audit metadata, search and filter stored records
   await expect(page.getByText('No records match your search and type filter.')).toBeVisible();
 });
 
-for (const type of ['semantic-expert', 'semantic-expert-initialization']) {
-  test(`disable deleting ${type} records owned by the expert API`, async ({page}) => {
+for (const type of ['semantic-expert', 'semantic-expert-initialization', 'mcp-server']) {
+  test(`disable deleting ${type} records owned by their feature API`, async ({page}) => {
     const entries = [
       {id: `${type}-1`, name: `${type}-1`, labels: {'wanaku.type': type}, data: '{}'},
       {id: 'definition-1', name: 'definition-1', labels: {'wanaku.type': 'semantic-definition'}, data: '{}'},

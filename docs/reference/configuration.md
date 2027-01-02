@@ -194,6 +194,16 @@ java -Dwanaku.home=/tmp/sysprop-home -jar quarkus-run.jar
 | `wanaku.audit.max-records` | `10000` - The number of audit events to keep. See [Barn Audit Trail](../manage/audit-trail.md).            |
 | `wanaku.audit.stream-id`   | `barn` - The `stream_id` value of the audit events.                                               |
 
+### Router Connection
+
+Barn uses these properties to add MCP servers to the router. See [MCP server collection](../manage/mcp-servers.md).
+
+| Property                | Description                                                                                          |
+|-------------------------|------------------------------------------------------------------------------------------------------|
+| `wanaku.router.url`     | Not set - The base URL of the router management API, for example `http://localhost:8080`.            |
+| `wanaku.router.token`   | Not set - The bearer token for the router management API, if a proxy in front of it requires one.    |
+| `wanaku.router.timeout` | `30s` - The time to wait for the router. The router connects to the MCP server before it answers.    |
+
 ### Namespaces
 
 | Property                                 | Description                                                                                                                                                                                                                                     |

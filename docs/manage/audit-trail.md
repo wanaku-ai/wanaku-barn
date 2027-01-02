@@ -38,6 +38,10 @@ Barn records one administrative event for each request to these operations:
 | `semantic_router.update` | `PUT /api/v1/semantic-routers/{id}` |
 | `semantic_router.remove` | `DELETE /api/v1/semantic-routers/{id}` |
 | `semantic_router.publish` | `POST /api/v1/semantic-routers/{id}/publish` |
+| `mcp_server.create` | `POST /api/v1/mcp-servers` |
+| `mcp_server.update` | `PUT /api/v1/mcp-servers/{name}` |
+| `mcp_server.remove` | `DELETE /api/v1/mcp-servers/{name}` |
+| `mcp_server.apply` | `POST /api/v1/mcp-servers/{name}/apply` |
 | `barn.export` | `GET /api/v1/management/export` |
 | `barn.import` | `POST /api/v1/management/import` |
 

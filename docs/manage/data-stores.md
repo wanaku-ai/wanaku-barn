@@ -9,7 +9,7 @@ The admin UI's **Data Stores** page lists records from the backend data store. E
 
 Search by name, ID, label key or value, or audit actor. Combine search with the stored type filter and use pagination to browse the results. **View** shows the ID, all labels, audit actors, and a text preview with formatted JSON where possible. Binary content remains available through **Download**. Semantic and Kamelet records store plain text and download as JSON, YAML or plain text; catalogs and templates download as ZIP files; uploaded files retain their names.
 
-Deleting an ordinary upload requires confirmation and sends its recorded revision to avoid deleting a changed record. Managed catalogs, templates, Kamelets, semantic experts and immutable records have deletion disabled; manage those through their corresponding feature pages.
+Deleting an ordinary upload requires confirmation and sends its recorded revision to avoid deleting a changed record. Managed catalogs, templates, Kamelets, semantic experts, MCP servers and immutable records have deletion disabled; manage those through their corresponding feature pages.
 
 ## Manage data stores with the CLI
 
@@ -106,6 +106,7 @@ The data store API uses optimistic concurrency control to prevent lost updates:
 - If the entry does not exist, the server returns HTTP 404. The server checks existence before it checks the revision.
 - If `If-Match` and `expectedRevision` specify different revisions, or if `If-Match` is not a single numeric entity tag, the server returns HTTP 400.
 - Requests without a revision are not conditional. Earlier clients continue to work.
+- Entry names, and the IDs of new entries, that start with `mcp-server-` are reserved for the [MCP server collection](mcp-servers.md). A request that uses one returns HTTP 409.
 - Entry names are unique. A create or a rename that uses the name of another entry returns HTTP 409.
 - Bulk deletes (by name or by label expression) are not conditional.
 

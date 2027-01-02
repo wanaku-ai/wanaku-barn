@@ -15,6 +15,7 @@ The Barn backend stores integrations and data for Wanaku. You can use its featur
 - [Kamelet catalog](kamelets.md): store Kamelet definitions and serve them to Camel applications.
 - [Run integrations in the cloud](cloud-run.md): run Camel routes and semantic routes in a cluster with `wanaku cloud`.
 - [Data stores](data-stores.md): inspect the records in the backend data store.
+- [MCP server collection](mcp-servers.md): store MCP servers and add them to the router.
 - [Create a semantic router](semantic-routing-wizard.md): build a decision service with the Semantic Routers page.
 - [Semantic router contract](semantic-router-contract.md): the routing definition and the catalog that Barn generates from it.
 - [Audit trail](audit-trail.md): the durable record of changes to Barn resources.

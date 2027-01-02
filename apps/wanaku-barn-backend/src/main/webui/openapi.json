@@ -469,6 +469,61 @@
           }
         }
       },
+      "McpServer" : {
+        "type" : "object",
+        "required" : [ "name", "url" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "pattern" : "[A-Za-z0-9][A-Za-z0-9._-]{0,63}",
+            "description" : "Unique name. The router uses it as the forward name"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "HTTP or HTTPS address of the MCP endpoint"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1024,
+            "description" : "What the server provides"
+          },
+          "namespace" : {
+            "type" : "string",
+            "pattern" : "[a-z0-9-]{1,63}",
+            "description" : "Router namespace for the forward",
+            "default" : "default"
+          }
+        }
+      },
+      "McpServerApplyResult" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Forward name"
+          },
+          "available" : {
+            "type" : "boolean",
+            "description" : "Whether the router reached the MCP server. The router keeps the forward in both cases"
+          },
+          "statusMessage" : {
+            "type" : "string",
+            "description" : "Why the router could not reach the MCP server"
+          },
+          "toolsDiscovered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resourcesDiscovered" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "promptsDiscovered" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "PlaceholderDefinition" : {
         "type" : "object",
         "properties" : {
@@ -1380,6 +1435,20 @@
           }
         }
       },
+      "WanakuResponseListMcpServer" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "$ref" : "#/components/schemas/WanakuError"
+          },
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/McpServer"
+            }
+          }
+        }
+      },
       "WanakuResponseListSemanticAction" : {
         "type" : "object",
         "properties" : {
@@ -1505,6 +1574,28 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "WanakuResponseMcpServer" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "$ref" : "#/components/schemas/WanakuError"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/McpServer"
+          }
+        }
+      },
+      "WanakuResponseMcpServerApplyResult" : {
+        "type" : "object",
+        "properties" : {
+          "error" : {
+            "$ref" : "#/components/schemas/WanakuError"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/McpServerApplyResult"
           }
         }
       },
@@ -2279,6 +2370,194 @@
         },
         "summary" : "Get Statistics",
         "tags" : [ "Statistics Resource" ]
+      }
+    },
+    "/api/v1/mcp-servers" : {
+      "get" : {
+        "summary" : "List MCP servers",
+        "tags" : [ "MCP servers" ],
+        "responses" : {
+          "200" : {
+            "description" : "Operation completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseListMcpServer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "summary" : "Add an MCP server",
+        "description" : "Store an MCP server. This does not change the router.",
+        "tags" : [ "MCP servers" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/McpServer"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Operation completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseMcpServer"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "An MCP server with this name exists"
+          },
+          "422" : {
+            "description" : "Invalid MCP server"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp-servers/{name}" : {
+      "put" : {
+        "summary" : "Update an MCP server",
+        "description" : "Replace a stored MCP server. The name cannot change. This does not change the router.",
+        "tags" : [ "MCP servers" ],
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/McpServer"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Operation completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseMcpServer"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "MCP server not found"
+          },
+          "422" : {
+            "description" : "Invalid MCP server"
+          }
+        }
+      },
+      "delete" : {
+        "summary" : "Remove an MCP server",
+        "description" : "Remove a stored MCP server. This does not remove the forward from the router.",
+        "tags" : [ "MCP servers" ],
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Operation completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseVoid"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "MCP server not found"
+          }
+        }
+      },
+      "get" : {
+        "summary" : "Get an MCP server",
+        "tags" : [ "MCP servers" ],
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Operation completed",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseMcpServer"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "MCP server not found"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp-servers/{name}/apply" : {
+      "post" : {
+        "summary" : "Add an MCP server to the router",
+        "description" : "Create a forward for the MCP server in the router. The router keeps the forward when it cannot reach the MCP server; the result then has available=false. An existing forward with the same name is not replaced.",
+        "tags" : [ "MCP servers" ],
+        "parameters" : [ {
+          "name" : "name",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The router stored the forward",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WanakuResponseMcpServerApplyResult"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "MCP server not found"
+          },
+          "409" : {
+            "description" : "The router already has a forward with this name"
+          },
+          "422" : {
+            "description" : "The router rejected the MCP server"
+          },
+          "502" : {
+            "description" : "The router is not configured, unreachable or failed"
+          }
+        }
       }
     },
     "/api/v1/semantic-routers" : {
@@ -3734,6 +4013,9 @@
   "tags" : [ {
     "name" : "Kamelets",
     "description" : "Store and serve native Kamelets without running them"
+  }, {
+    "name" : "MCP servers",
+    "description" : "Manage a collection of MCP servers and add them to the router"
   }, {
     "name" : "Semantic routers",
     "description" : "Author, classify, and publish native Camel integrations"
