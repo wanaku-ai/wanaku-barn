@@ -56,6 +56,7 @@ function applyNotice(name: string, result?: McpServerApplyResult): Notice {
 export function McpServersPage() {
   const [servers, setServers] = useState<McpServer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [editing, setEditing] = useState<McpServer | null>(null);
@@ -66,7 +67,9 @@ export function McpServersPage() {
     setIsLoading(true);
     try {
       setServers((await getApiV1McpServers()).data.data ?? []);
+      setLoadFailed(false);
     } catch (cause) {
+      setLoadFailed(true);
       setNotice({
         kind: "error",
         title: "Could not load the MCP servers",
@@ -165,7 +168,11 @@ export function McpServersPage() {
                     {rows.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={headers.length}>
-                          {isLoading ? "Loading..." : "No MCP servers."}
+                          {isLoading
+                            ? "Loading..."
+                            : loadFailed
+                              ? "The MCP servers could not be loaded."
+                              : "No MCP servers."}
                         </TableCell>
                       </TableRow>
                     )}

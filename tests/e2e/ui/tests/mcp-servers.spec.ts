@@ -127,6 +127,8 @@ test('show a loading error and load the servers again', async ({ page }) => {
   await open(page);
   await expect(page.getByText('Could not load the MCP servers', { exact: true })).toBeVisible();
   await expect(page.getByText('The data store is unavailable')).toBeVisible();
+  await expect(page.getByText('The MCP servers could not be loaded.')).toBeVisible();
+  await expect(page.getByText('No MCP servers.')).toHaveCount(0);
   await page.unroute('**/api/v1/mcp-servers');
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByRole('cell', { name: weather.url, exact: true })).toBeVisible();
