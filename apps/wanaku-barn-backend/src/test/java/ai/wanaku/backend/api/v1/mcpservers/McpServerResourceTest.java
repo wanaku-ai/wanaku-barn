@@ -99,6 +99,8 @@ class McpServerResourceTest {
                 "url, ftp://weather/mcp",
                 "url, http:///mcp",
                 "url, http://:8080/mcp",
+                "url, http://weather:80a/mcp",
+                "url, http://weather:8080:90/mcp",
                 "url, http://user:password@weather/mcp",
                 "url, http://not a url",
                 "namespace, Sales_Team"
